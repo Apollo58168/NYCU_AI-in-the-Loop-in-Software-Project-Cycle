@@ -190,26 +190,57 @@ def test_invalid_json_is_asked_again_once(claude):
 )
 def test_two_bad_answers_raise(claude, bad):
     client = claude(bad, bad)
-    with pytest.raises(llm.DraftError, match="not a valid card"):
+    with pytest.raises(llm.DraftError, match="not a valid card") as info:
         draft_card(TEXT, "alice")
     assert len(client.calls) == 2
+    assert info.value.kind == "invalid_answer"
+
+
+def status_error(cls, code, message="error"):
+    return cls(message, response=httpx2.Response(code, request=REQUEST), body=None)
 
 
 @pytest.mark.parametrize(
-    "error, words",
+    "error, kind, words",
     [
-        (anthropic.APITimeoutError(request=REQUEST), "did not answer"),
-        (anthropic.RateLimitError("slow down", response=httpx2.Response(429, request=REQUEST), body=None), "rate limit"),
-        (anthropic.AuthenticationError("bad key", response=httpx2.Response(401, request=REQUEST), body=None), "API key"),
-        (anthropic.InternalServerError("oops", response=httpx2.Response(500, request=REQUEST), body=None), "HTTP 500"),
-        (anthropic.APIConnectionError(request=REQUEST), "Could not reach"),
+        (anthropic.APITimeoutError(request=REQUEST), "timeout", "did not answer in time"),
+        (status_error(anthropic.RateLimitError, 429), "rate_limit", "rate limit"),
+        (status_error(anthropic.AuthenticationError, 401), "no_key", "rejected the API key"),
+        (status_error(anthropic.PermissionDeniedError, 403), "no_key", "rejected the API key"),
+        (status_error(anthropic.InternalServerError, 500), "api_error", "HTTP 500"),
+        (anthropic.APIConnectionError(request=REQUEST), "network", "Could not reach"),
+        # The three ways a used-up quota comes back; none of them is a rate limit.
+        (status_error(anthropic.PaymentRequiredError, 402), "quota", "quota for this key is used up"),
+        (status_error(anthropic.EnforcedSpendLimitReachedError, 429), "quota", "quota for this key is used up"),
+        (
+            status_error(anthropic.BadRequestError, 400, "Your credit balance is too low to access the API."),
+            "quota",
+            "quota for this key is used up",
+        ),
     ],
 )
-def test_api_failures_raise_a_readable_error(claude, error, words):
+def test_api_failures_say_which_failure_it_was(claude, error, kind, words):
+    # CP3 plan, module D: timeout, no key and a used-up quota must be told apart.
     claude(error)
     with pytest.raises(llm.DraftError, match=words) as info:
         draft_card(TEXT, "alice")
+    assert info.value.kind == kind
     assert "test-key" not in str(info.value)
+
+
+def test_other_bad_request_is_not_called_quota(claude):
+    claude(status_error(anthropic.BadRequestError, 400, "messages: field required"))
+    with pytest.raises(llm.DraftError) as info:
+        draft_card(TEXT, "alice")
+    assert info.value.kind == "api_error"
+
+
+def test_quota_message_says_retrying_does_not_help(claude):
+    claude(status_error(anthropic.PaymentRequiredError, 402))
+    with pytest.raises(llm.DraftError) as info:
+        draft_card(TEXT, "alice")
+    assert "will not help" in str(info.value)
+    assert "MOCK" in str(info.value)
 
 
 def test_refusal_raises(claude):
@@ -230,6 +261,20 @@ def test_tab_keeps_text_and_saves_nothing_when_claude_fails(claude, tmp_path, mo
     assert any("did not answer" in e.value for e in at.error)
     assert at.text_area(key="draft_text").value == TEXT
     assert "draft_save" not in [b.key for b in at.button]
+    assert store.load(path) == []
+
+
+def test_tab_shows_the_quota_message_and_saves_nothing(claude, tmp_path, monkeypatch):
+    path = tmp_path / "cards.json"
+    monkeypatch.setattr(store, "DEFAULT_PATH", path)
+    claude(status_error(anthropic.PaymentRequiredError, 402))
+    at = AppTest.from_file("../app/main.py").run()
+    at.text_input(key="draft_author").input("alice")
+    at.text_area(key="draft_text").input(TEXT)
+    at.button(key="draft_button").click().run()
+    assert not at.exception
+    assert any("quota for this key is used up" in e.value for e in at.error)
+    assert at.text_area(key="draft_text").value == TEXT
     assert store.load(path) == []
 
 

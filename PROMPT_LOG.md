@@ -139,3 +139,13 @@
 - **What I changed:** The first label pattern allowed any 20 characters before a colon, which would have cut "Our reason is simple:" from a reason. It is now at most two words of letters, and a label that is itself a marker ("Agreed:", "Decided:") stays.
 - **Human decision and reason:** The quote keeps the label, so it is still word for word in the pasted text and `check_quote()` passes; only the fields a reviewer reads as the decision and reason change.
 - **Repository result:** [PR #51 — drop the chat speaker's name from the MOCK's decision](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/51)
+
+## 2026-12-14 — Claude error messages say whether it was a timeout, a missing key or a used-up quota (module D, CP3)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** From the CP3 plan (module D code PR): when Claude fails, the error must say whether it was a timeout, no working key, or a used-up quota. I asked Claude Code to check how the current Anthropic SDK reports each case and to tell them apart in `llm.py`.
+- **Output:** a `kind` on `llm.DraftError`; `_status_error()` and `_is_quota()` in `decisiontrace/llm.py`; 12 cases in `tests/test_llm.py` plus a Draft-tab test for the quota message; updated failure tables in `docs/PROMPT_CARD.md` and `CLAUDE.md`.
+- **What I retained:** All of it, after `uv run pytest` (172 passed, 4 xfailed). Making `_is_quota()` always false fails 5 tests.
+- **What I changed:** Claude Code found that two spend-limit errors in `anthropic` 2.14 (`ContractSpendLimitReachedError`, `EnforcedSpendLimitReachedError`) are subclasses of `RateLimitError`, so the old code would have told a user with no credit left to "wait a minute"; quota is now checked first. A 400 whose message says "credit balance" also counts as quota; any other 400 does not (tested).
+- **Human decision and reason:** A used-up quota gets its own message saying that retrying will not help, because the course key has a fixed budget and the fix is a person (the key's owner) or the MOCK, not waiting.
+- **Repository result:** [PR #51](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/51)

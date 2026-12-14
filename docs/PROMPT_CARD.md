@@ -41,16 +41,17 @@ One call per draft. The Draft tab sends the pasted discussion to Claude, and Cla
 | Failure | What happens |
 | --- | --- |
 | No API key | The MOCK drafts. The tab says so above the text box. |
-| No answer in time (30 s per try; the SDK tries twice, so up to about a minute) | Error "Claude did not answer in time…". No card is made; the pasted text stays, so the user can press Draft card again. |
-| Rate limit (HTTP 429) | Error asking to wait a minute and try again. No card. |
+| No answer in time (30 s per try; the SDK tries twice, so up to about a minute) | Error "Claude did not answer in time (timeout)…". No card is made; the pasted text stays, so the user can press Draft card again. |
+| Rate limit (HTTP 429) | Error "Too many requests to Claude right now (rate limit)", asking to wait a minute and try again. No card. |
+| Quota used up (HTTP 402, a spend-limit 429, or a 400 "credit balance is too low") | Error "The Claude API quota for this key is used up…", saying that retrying will not help and that removing `ANTHROPIC_API_KEY` switches to the MOCK. No card. Checked before the rate-limit case, because two spend-limit errors are kinds of 429. |
 | Invalid JSON, or the answer is cut off | Asked once more; a second bad answer gives an error. No incomplete card is saved. |
-| Wrong key (HTTP 401) | Error asking to check `ANTHROPIC_API_KEY` in `.env`. |
+| Wrong key (HTTP 401 or 403) | Error "Claude rejected the API key, so there is no working key", asking to check `ANTHROPIC_API_KEY` in `.env`. A missing key is not an error: the MOCK drafts. |
 | Other API error or no network | Error with the HTTP status, or "Could not reach Claude". |
 | Safety refusal | The API first retries on a fallback model (`fallbacks: "default"`, for the models that accept it); if that also declines, an error says Claude declined. |
 | Claude is wrong (wrong decision, reason not really supported) | Not detectable in code. The reviewer must check the quote against the reason, and can reject or send the card back. This is the main risk our evaluation measures. |
 | An invented quote | Caught by `check_quote()`: the quote becomes "unknown" with a warning. |
 
-The SDK itself retries a timed-out or rate-limited request once before the app shows the error.
+The SDK itself retries a timed-out or rate-limited request once before the app shows the error. Each error has a `kind` (`timeout`, `no_key`, `quota`, `rate_limit`, `network`, `api_error`, `refused`, `invalid_answer`) on `llm.DraftError`, and `tests/test_llm.py` checks each one.
 
 ## How to run it
 

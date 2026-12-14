@@ -51,7 +51,34 @@ CARD_SCHEMA = {
 
 
 class DraftError(Exception):
-    """Claude could not draft a card. The message is safe to show to the user."""
+    """Claude could not draft a card. The message is safe to show to the user.
+
+    `kind` says why, so the Draft tab and tests can tell the cases apart:
+    "timeout", "no_key" (key missing or rejected), "quota" (the key's credit
+    or spend limit is used up; retrying does not help), "rate_limit" (too
+    many requests; retrying later does), "network", "api_error", "refused"
+    and "invalid_answer".
+    """
+
+    def __init__(self, message: str, kind: str):
+        super().__init__(message)
+        self.kind = kind
+
+
+# Spend or credit limits. Two of them are kinds of RateLimitError (HTTP 429),
+# so they must be caught before it: waiting a minute does not bring credit back.
+_QUOTA_ERRORS = (
+    anthropic.PaymentRequiredError,
+    anthropic.ContractSpendLimitReachedError,
+    anthropic.EnforcedSpendLimitReachedError,
+)
+
+
+def _is_quota(exc: Exception) -> bool:
+    if isinstance(exc, _QUOTA_ERRORS):
+        return True
+    # A used-up prepaid balance comes back as HTTP 400 with this wording.
+    return isinstance(exc, anthropic.BadRequestError) and "credit balance" in str(exc).lower()
 
 
 def is_configured() -> bool:
@@ -83,30 +110,50 @@ def _call(client, system: str, text: str):
             },
             **extra,
         )
-    # Most specific first: APITimeoutError is a kind of APIConnectionError.
+    # Most specific first: APITimeoutError is a kind of APIConnectionError, and
+    # the spend-limit errors are kinds of RateLimitError.
     except anthropic.APITimeoutError:
         raise DraftError(
-            "Claude did not answer in time. Your text is kept; press Draft card to try again."
-        ) from None
-    except anthropic.RateLimitError:
-        raise DraftError(
-            "Claude's rate limit was reached. Wait a minute, then press Draft card again."
-        ) from None
-    except anthropic.AuthenticationError:
-        raise DraftError(
-            "Claude rejected the API key. Check ANTHROPIC_API_KEY in your .env file."
+            "Claude did not answer in time (timeout). Your text is kept; press Draft card "
+            "to try again.",
+            "timeout",
         ) from None
     except anthropic.APIStatusError as exc:
-        raise DraftError(
-            f"Claude returned an error (HTTP {exc.status_code}). Press Draft card to try again."
-        ) from None
+        raise _status_error(exc) from None
     except anthropic.APIConnectionError:
         raise DraftError(
-            "Could not reach Claude. Check your network, then press Draft card again."
+            "Could not reach Claude. Check your network, then press Draft card again.",
+            "network",
         ) from None
     if response.stop_reason == "refusal":
-        raise DraftError("Claude declined to draft a card from this text.")
+        raise DraftError("Claude declined to draft a card from this text.", "refused")
     return response
+
+
+def _status_error(exc: anthropic.APIStatusError) -> DraftError:
+    if _is_quota(exc):
+        return DraftError(
+            "The Claude API quota for this key is used up, so Claude cannot draft now. "
+            "Trying again will not help: ask the key's owner for more quota, or remove "
+            "ANTHROPIC_API_KEY to draft with the keyword MOCK.",
+            "quota",
+        )
+    if isinstance(exc, anthropic.RateLimitError):
+        return DraftError(
+            "Too many requests to Claude right now (rate limit). Wait a minute, then "
+            "press Draft card again.",
+            "rate_limit",
+        )
+    if isinstance(exc, (anthropic.AuthenticationError, anthropic.PermissionDeniedError)):
+        return DraftError(
+            "Claude rejected the API key, so there is no working key. Check "
+            "ANTHROPIC_API_KEY in your .env file.",
+            "no_key",
+        )
+    return DraftError(
+        f"Claude returned an error (HTTP {exc.status_code}). Press Draft card to try again.",
+        "api_error",
+    )
 
 
 def parse_fields(response) -> dict:
@@ -151,5 +198,6 @@ def draft_fields(text: str, client=None) -> tuple[dict, str]:
             continue
     raise DraftError(
         "Claude's answer was not a valid card twice in a row. Your text is kept; "
-        "press Draft card to try again."
+        "press Draft card to try again.",
+        "invalid_answer",
     )
