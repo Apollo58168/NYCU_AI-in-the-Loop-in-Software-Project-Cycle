@@ -15,7 +15,7 @@ This is how every CP3 session is run, so that four of us run it the same way. It
 
    For each question, also note whether the answer appears in `DECISIONS.md`.
 4. Commit `docs/eval/ground_truth.md` (both lists, the settled list, the three questions and their correct answers) **before any card is drafted**. After that, neither the ground truth nor the questions change.
-5. **Cards:** 蔡凱旭 pastes the source threads, one per decision, into the Draft tab **with the course API key set**, so Claude drafts the cards. He records the time this takes as `notes` in `sessions.csv`. The drafts are **not** reviewed by a team member.
+5. **Cards:** 蔡凱旭 pastes the source threads, one per decision, into the Draft tab **with the course API key set**, so Claude drafts the cards. He records the time this takes as `notes` in `sessions.csv`. The drafts are **not** reviewed by a team member. When he is done, he writes in section 2 below how many cards there are and the id of the last card R1 reviews.
 
 ## 1. Participants
 
@@ -25,10 +25,16 @@ This is how every CP3 session is run, so that four of us run it the same way. It
 
 ## 2. Review task (runs first, 12/16)
 
+The two reviewers **split one batch** of cards: each card is reviewed once, by R1 or by R2, in the same `data/cards.json`. A card that R1 approves or rejects is no longer a draft, so R2 could not review it again.
+
+- Number of cards: _(蔡凱旭 fills this in after step 0.5)_
+- R1 reviews from the top down to and including card id: _(about half)_; R2 reviews the rest.
+- Allow about 1 minute per card. If a half has more than 15 cards, tell that reviewer the session takes about 40 minutes instead of 25.
+
 1. Start the app from `main`, with #45 merged so that review time is recorded. Use the drafted cards from step 0.5.
-2. **Reload the browser page when the reviewer sits down.** The review timer (#45) starts at page load. After that, each card's time is the gap since the previous Approve or Reject. The reviewer works **top to bottom, one card at a time**, reading the card and its quote and then approving or rejecting it.
+2. **Reload the browser page when the reviewer sits down** (R1, and again for R2). The review timer (#45) starts at page load. After that, each card's time is the gap since the previous Approve or Reject. The reviewer works **top to bottom, one card at a time**, reading the card and its quote and then approving or rejecting it. R1 stops after the card id above; R2 starts at the card after it, which is then at the top of the list.
 3. Do not help, and do not say whether a card is right.
-4. Afterwards, copy `data/cards.json` to `docs/eval/review_cards.json`. Review time and the decision are already in each card.
+4. After R2 has finished (not after each reviewer), copy `data/cards.json` to `docs/eval/review_cards.json`. Review time, reviewer and decision are already in each card, and `eval_stats` reads this one file.
 5. The cards the reviewers approved form the decision log for the retrieval task. Do not add or fix any cards.
 
 ## 3. Retrieval task (12/16–12/18)
@@ -55,7 +61,7 @@ This is how every CP3 session is run, so that four of us run it the same way. It
 uv run python -m decisiontrace.eval_stats docs/eval/sessions.csv --cards docs/eval/review_cards.json
 ```
 
-This prints accuracy, median times, the Q3 results and whether criteria 1–4 are met, not met, or not decided yet. Criterion 5 comes from the audit. The report quotes this output, including criteria that are not met.
+This prints accuracy, median times, the Q3 results and whether criteria 1–4 are met, not met, or not decided yet. Criterion 4 is met when at least 60% of the reviewed cards are approved and their median review time is at most 120 s; with fewer than 10 reviewed cards it stays "not decided yet" and only the counts are reported. Criterion 5 comes from the audit. The report quotes this output, including criteria that are not met.
 
 ## What we scaled down from CP1 §4, and what it means
 

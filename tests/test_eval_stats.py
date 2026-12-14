@@ -102,7 +102,18 @@ def test_cli_reads_the_csv_and_skips_blank_rows(tmp_path, capsys):
 
 def test_cli_runs_on_the_empty_committed_sheet(capsys):
     main([str(Path(__file__).parent.parent / "docs/eval/sessions.csv")])
-    assert "not decided yet" in capsys.readouterr().out
+    # before any session nothing is "not met", criterion 1 included
+    assert "not met" not in capsys.readouterr().out
+
+
+@pytest.mark.parametrize("n, approved, seconds, verdict", [
+    (10, 6, 120, True),    # exactly on both bars
+    (10, 5, 60, False),    # 50% accepted
+    (10, 10, 121, False),  # median just over 2 min
+    (9, 9, 60, None),      # fewer than 10 cards: undecided
+])
+def test_criterion_4_verdict(n, approved, seconds, verdict):
+    assert review_summary(_cards(n, approved, seconds))["verdict"] is verdict
 
 
 def _write(path, rows):
@@ -130,4 +141,6 @@ def test_report_counts_reviewers_for_criterion_1(capsys, tmp_path):
     path = tmp_path / "sessions.csv"
     _write(path, _clear_win())
     main([str(path), "--cards", str(cards)])
-    assert "Criterion 1, reviewers: 2 (needs at least 2)" in capsys.readouterr().out
+    out = capsys.readouterr().out
+    assert "Criterion 1, reviewers: 2 (needs at least 2)" in out
+    assert "Criterion 4: not decided yet" in out

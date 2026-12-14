@@ -17,6 +17,7 @@ from statistics import median
 TIME_CAP = 360  # seconds; a timeout counts as incorrect and as 360 s (CP1 §4)
 SCORED = ("Q1", "Q2")  # Q3 is the "not recorded" question, reported apart
 GROUPS = ("manual", "decisiontrace")
+ACCEPT_MIN, REVIEW_MAX_SECONDS = 0.6, 120  # criterion 4: >= 60% accepted, median <= 2 min
 
 
 def load_sessions(path: Path) -> list[dict]:
@@ -80,7 +81,9 @@ def retrieval_summary(rows: list[dict]) -> dict:
 def criteria(summary: dict) -> dict:
     """CP1 §4 criteria 1–3. None means 'cannot be decided yet'."""
     m, d = summary["manual"], summary["decisiontrace"]
-    c1 = m["participants"] >= 3 and d["participants"] >= 3
+    c1 = None  # no session yet: undecided, not a failure
+    if m["participants"] or d["participants"]:
+        c1 = m["participants"] >= 3 and d["participants"] >= 3
     c2 = None
     if d["accuracy"] is not None and m["accuracy"] is not None:
         c2 = d["accuracy"] >= 0.8 and d["accuracy"] >= m["accuracy"]
@@ -99,6 +102,9 @@ def review_summary(cards: list[dict]) -> dict:
     reviewed = [c for c in cards if c.get("status") in ("approved", "rejected")]
     times = [c["review_seconds"] for c in reviewed if c.get("review_seconds") is not None]
     approved = sum(c["status"] == "approved" for c in reviewed)
+    verdict = None  # undecided below 10 cards, as for the rate
+    if len(reviewed) >= 10 and times:
+        verdict = approved / len(reviewed) >= ACCEPT_MIN and median(times) <= REVIEW_MAX_SECONDS
     return {
         "reviewed": len(reviewed),
         "reviewers": len({c.get("reviewer") for c in reviewed}),
@@ -108,7 +114,12 @@ def review_summary(cards: list[dict]) -> dict:
         "timed": len(times),
         "median_seconds": median(times) if times else None,
         "drafted_by": sorted({c.get("drafted_by", "?") for c in reviewed}),
+        "verdict": verdict,
     }
+
+
+def _verdict(ok: bool | None) -> str:
+    return "not decided yet" if ok is None else ("met" if ok else "not met")
 
 
 def report(rows: list[dict], cards: list[dict] | None) -> str:
@@ -126,13 +137,14 @@ def report(rows: list[dict], cards: list[dict] | None) -> str:
                  f"| {s['decisiontrace']['q3_correct']}/{s['decisiontrace']['q3_answers']} |")
     lines.append("")
     for name, ok in criteria(s).items():
-        lines.append(f"- Criterion {name}: {'not decided yet' if ok is None else ('met' if ok else 'not met')}")
+        lines.append(f"- Criterion {name}: {_verdict(ok)}")
     if cards is not None:
         r = review_summary(cards)
         acc = f"{r['acceptance']:.0%}" if r["acceptance"] is not None else f"{r['approved']} of {r['reviewed']} (fewer than 10 cards: counts only)"
         med = "—" if r["median_seconds"] is None else f"{r['median_seconds']:g} s over {r['timed']} timed cards"
         lines.append(f"- Criterion 1, reviewers: {r['reviewers']} (needs at least 2)")
-        lines.append(f"- Criterion 4: approved {acc}; median review time {med}; drafted by {', '.join(r['drafted_by']) or '—'}")
+        lines.append(f"- Criterion 4: {_verdict(r['verdict'])} (needs at least 60% approved and a median of at most 120 s)")
+        lines.append(f"- Criterion 4 counts: approved {acc}; median review time {med}; drafted by {', '.join(r['drafted_by']) or '—'}")
     return "\n".join(lines)
 
 
