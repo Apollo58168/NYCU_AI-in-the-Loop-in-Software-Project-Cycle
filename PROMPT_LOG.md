@@ -148,4 +148,13 @@
 - **What I retained:** All three, after checking the tool claims against `PROMPT_LOG.md`: every entry since 11/23 names Claude Code, and the only Codex entry is Week 3.
 - **What I changed:** The worksheet and the late DECISIONS entry (B3, B4) are left as they are; the entry says so instead of rewriting them.
 - **Human decision and reason:** The CP2 feedback is about records that lagged behind the work, so the fix is to record Phase 3 decisions on the day they are made.
+
+## 2026-12-14 — CP3 evaluation protocol and analysis (module B)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to turn the CP1 §4 evaluation plan into a protocol that four of us can run the same way in 12/16–12/18, plus a raw-data sheet and code that checks the results against criteria 1–4.
+- **Output:** `docs/eval/protocol.md`, the empty `docs/eval/sessions.csv`, `decisiontrace/eval_stats.py` (accuracy, median times, the "not recorded" question reported apart, timeouts as 360 s and incorrect, separation of participant medians, review acceptance and review time), 10 tests in `tests/test_eval_stats.py`, and a README row.
+- **What I retained:** All of it, after `uv run pytest` (166 passed, 4 xfailed). Two deliberate breaks were each caught by a test: dropping the separation check, and counting a timeout as 0 s.
+- **What I changed:** The protocol lists what we scaled down from CP1 §4 (our own repository as the artifact set, 6–8 participants, no pilot), so the report can state these as limitations.
+- **Human decision and reason:** The numbers in the CP3 report come from this script run on the raw sheet, not from hand calculation, so anyone can re-run them.
 - **Repository result:** this PR

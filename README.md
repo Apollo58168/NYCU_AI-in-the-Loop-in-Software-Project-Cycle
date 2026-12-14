@@ -52,6 +52,7 @@ Cards are stored in `data/cards.json`, which is not committed. Delete that file 
 | `decisiontrace/drafter.py`, `decisiontrace/llm.py`, `prompts/draft_card.md` | Drafter: MOCK without a key, Claude with one; the system prompt ([prompt card](docs/PROMPT_CARD.md)) | D |
 | `app/sidebar.py` | Load sample data / reset data | C |
 | `decisiontrace/sample_data.py` | The fixed sample team history | C |
+| `decisiontrace/eval_stats.py`, `docs/eval/` | CP3 evaluation: protocol, raw session sheet, and the CP1 §4 summary (`uv run python -m decisiontrace.eval_stats docs/eval/sessions.csv`) | B |
 
 ## Try it in five steps
 
