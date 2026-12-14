@@ -129,3 +129,13 @@
 - **What I changed:** The system prompt is copied into `CLAUDE.md` instead of only linked, because CP2 grades the file as the system prompt; the test keeps the copy identical to `prompts/draft_card.md`, which the code sends. The prompt card's "draft only the first decision" row still described the rule from before E11, so it was corrected.
 - **Human decision and reason:** One short file that points to the prompt card for details, so the two documents do not repeat each other and drift.
 - **Repository result:** [PR #43 — CLAUDE.md describing the AI integration](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/43)
+
+## 2026-12-14 — Review time on every card (module B, CP3)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to add my CP3 code PR from our team plan: record when a card was reviewed and how long the reviewer took, so the Phase 3 reviewer sessions can measure CP1 criterion 4 (median ≤ 2 min per card).
+- **Output:** `reviewed_at` and `review_seconds` on `Card` (`decisiontrace/cards.py`); `review()` records both (`decisiontrace/review.py`); the Review tab times each card as the gap since the previous review, or since page load for the first card (`app/tab_review.py`); the Approved cards tab shows the review time (`app/tab_cards.py`); seven tests in `tests/test_review.py`.
+- **What I retained:** All of it, after reading the diff and running `uv run pytest` (163 passed, 4 xfailed). To check that the tests can fail, I removed the line that sets `reviewed_at` (three tests failed) and the line that restarts the clock (one test failed).
+- **What I changed:** The first version timed each card from when it first appeared. A self-review found that `st.tabs` renders every tab at once, so with several drafts each card's time would include all the earlier cards. Now there is one clock per session, restarted after each review. The remaining limit (the first card counts from page load) is a `shortcut:` comment, and the protocol says to reload the page when the reviewer starts. After 周廷威's Request changes, the clock is also cleared while there are no drafts, so a draft added later in the same session is not timed from the last review; one more test covers it (164 passed; without the fix it records 480 s instead of 30 s).
+- **Human decision and reason:** The time is measured in code rather than with a stopwatch, so every reviewer session is timed the same way and the raw times are saved with the cards.
+- **Repository result:** this PR (module B, CP3)
