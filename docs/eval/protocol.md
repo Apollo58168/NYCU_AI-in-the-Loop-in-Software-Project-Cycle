@@ -26,7 +26,7 @@ This is how every CP3 session is run, so that four of us run it the same way. It
 ## 2. Review task (runs first, 12/16)
 
 1. Start the app from `main`, with #45 merged so that review time is recorded. Use the drafted cards from step 0.5.
-2. The reviewer reads the card and its quote, and **approves or rejects one card at a time**. Leave only one draft visible if you can: the timer counts from when a card first appears on screen (see #45).
+2. **Reload the browser page when the reviewer sits down.** The review timer (#45) starts at page load. After that, each card's time is the gap since the previous Approve or Reject. The reviewer works **top to bottom, one card at a time**, reading the card and its quote and then approving or rejecting it.
 3. Do not help, and do not say whether a card is right.
 4. Afterwards, copy `data/cards.json` to `docs/eval/review_cards.json`. Review time and the decision are already in each card.
 5. The cards the reviewers approved form the decision log for the retrieval task. Do not add or fix any cards.

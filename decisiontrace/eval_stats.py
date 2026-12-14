@@ -20,8 +20,18 @@ GROUPS = ("manual", "decisiontrace")
 
 
 def load_sessions(path: Path) -> list[dict]:
+    """Rows with a participant; a typo in `group` or `question` stops the run
+    instead of silently dropping the row (the sheet is filled in by hand)."""
     with open(path, encoding="utf-8", newline="") as f:
-        return [r for r in csv.DictReader(f) if r.get("participant", "").strip()]
+        rows = [r for r in csv.DictReader(f) if r.get("participant", "").strip()]
+    for r in rows:
+        if r["group"] not in GROUPS or r["question"] not in (*SCORED, "Q3"):
+            raise ValueError(
+                f"{path}: session {r.get('session')!r}, participant {r['participant']!r}: "
+                f"group must be one of {GROUPS} and question Q1-Q3, "
+                f"got {r['group']!r} / {r['question']!r}"
+            )
+    return rows
 
 
 def _seconds(row: dict) -> float:
@@ -91,6 +101,7 @@ def review_summary(cards: list[dict]) -> dict:
     approved = sum(c["status"] == "approved" for c in reviewed)
     return {
         "reviewed": len(reviewed),
+        "reviewers": len({c.get("reviewer") for c in reviewed}),
         "approved": approved,
         # fewer than 10 cards: report counts, not a percentage (CP1 §4)
         "acceptance": (approved / len(reviewed)) if len(reviewed) >= 10 else None,
@@ -120,6 +131,7 @@ def report(rows: list[dict], cards: list[dict] | None) -> str:
         r = review_summary(cards)
         acc = f"{r['acceptance']:.0%}" if r["acceptance"] is not None else f"{r['approved']} of {r['reviewed']} (fewer than 10 cards: counts only)"
         med = "—" if r["median_seconds"] is None else f"{r['median_seconds']:g} s over {r['timed']} timed cards"
+        lines.append(f"- Criterion 1, reviewers: {r['reviewers']} (needs at least 2)")
         lines.append(f"- Criterion 4: approved {acc}; median review time {med}; drafted by {', '.join(r['drafted_by']) or '—'}")
     return "\n".join(lines)
 

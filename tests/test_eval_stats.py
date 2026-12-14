@@ -1,4 +1,8 @@
 import csv
+import json
+from pathlib import Path
+
+import pytest
 
 from decisiontrace.eval_stats import (
     TIME_CAP, criteria, load_sessions, main, retrieval_summary, review_summary,
@@ -67,7 +71,8 @@ def test_too_few_participants_fail_criterion_1():
 
 def _cards(n, approved, seconds=60):
     return [{"status": "approved" if i < approved else "rejected", "review_seconds": seconds,
-             "drafted_by": "claude-opus-5-5"} for i in range(n)] + [{"status": "draft"}]
+             "drafted_by": "claude-opus-5-5", "reviewer": f"R{i % 2 + 1}"}
+            for i in range(n)] + [{"status": "draft"}]
 
 
 def test_review_summary_counts_only_below_ten_cards():
@@ -96,5 +101,33 @@ def test_cli_reads_the_csv_and_skips_blank_rows(tmp_path, capsys):
 
 
 def test_cli_runs_on_the_empty_committed_sheet(capsys):
-    main(["docs/eval/sessions.csv"])
+    main([str(Path(__file__).parent.parent / "docs/eval/sessions.csv")])
     assert "not decided yet" in capsys.readouterr().out
+
+
+def _write(path, rows):
+    with open(path, "w", newline="", encoding="utf-8") as f:
+        w = csv.DictWriter(f, FIELDS)
+        w.writeheader()
+        for r in rows:
+            w.writerow({k: r.get(k, "") for k in FIELDS})
+
+
+@pytest.mark.parametrize("field, value", [("group", "DecisionTrace"), ("question", "q1")])
+def test_typo_in_group_or_question_stops_the_run(tmp_path, field, value):
+    rows = _clear_win()
+    rows[4][field] = value
+    path = tmp_path / "sessions.csv"
+    _write(path, rows)
+    with pytest.raises(ValueError, match=value):
+        load_sessions(path)
+
+
+def test_report_counts_reviewers_for_criterion_1(capsys, tmp_path):
+    assert review_summary(_cards(6, 4))["reviewers"] == 2
+    cards = tmp_path / "cards.json"
+    cards.write_text(json.dumps(_cards(3, 3)), encoding="utf-8")
+    path = tmp_path / "sessions.csv"
+    _write(path, _clear_win())
+    main([str(path), "--cards", str(cards)])
+    assert "Criterion 1, reviewers: 2 (needs at least 2)" in capsys.readouterr().out
