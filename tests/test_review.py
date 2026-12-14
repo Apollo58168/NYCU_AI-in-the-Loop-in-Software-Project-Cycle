@@ -1,3 +1,5 @@
+import json
+
 import pytest
 from streamlit.testing.v1 import AppTest
 
@@ -111,3 +113,49 @@ def test_tab_reject_message_says_how_to_fix(tmp_path, monkeypatch):
 def test_tab_approve_message_has_no_fix_hint(tmp_path, monkeypatch):
     at, _ = _tab(tmp_path, monkeypatch, "Bob")
     assert "Draft tab" not in at.tabs[1].success[0].value
+
+
+# Review time (CP1 criterion 4: reviewers' median time per card).
+
+def test_review_records_when_and_how_long():
+    card = review(_card(), "Bob", "approve", seconds=83.6)
+    assert card.review_seconds == 84
+    assert card.reviewed_at and card.reviewed_at.endswith("+00:00")
+
+
+def test_review_without_seconds_still_records_the_time():
+    card = review(_card(), "Bob", "reject")
+    assert card.reviewed_at and card.review_seconds is None
+
+
+def test_negative_review_time_refused_and_card_unchanged():
+    card = _card()
+    with pytest.raises(ValueError, match="negative"):
+        review(card, "Bob", "approve", seconds=-1)
+    assert (card.status, card.reviewed_at, card.review_seconds) == ("draft", None, None)
+
+
+def test_refused_review_records_no_time():
+    card = _card()
+    with pytest.raises(ValueError):
+        review(card, "alice", "approve", seconds=10)
+    assert (card.reviewed_at, card.review_seconds) == (None, None)
+
+
+def test_cards_saved_before_review_timing_still_load(tmp_path):
+    # data/cards.json written before this change has no reviewed_at / review_seconds.
+    old = _card(status="approved").to_dict()
+    del old["reviewed_at"], old["review_seconds"]
+    path = tmp_path / "cards.json"
+    path.write_text(json.dumps([old]), encoding="utf-8")
+    card = store.load(path)[0]
+    assert (card.reviewed_at, card.review_seconds) == (None, None)
+
+
+def test_tab_saves_review_time_and_approved_tab_shows_it(tmp_path, monkeypatch):
+    at, path = _tab(tmp_path, monkeypatch, "Bob")
+    saved = store.load(path)[0]
+    assert saved.reviewed_at is not None
+    assert saved.review_seconds is not None and saved.review_seconds >= 0
+    captions = [c.value for c in at.tabs[3].caption]
+    assert any(f"reviewed {saved.reviewed_at} in {saved.review_seconds} s" in c for c in captions)

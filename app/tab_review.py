@@ -5,6 +5,8 @@ rerun so it leaves the list; the result message is kept in st.session_state
 so it survives that rerun.
 """
 
+import time
+
 import streamlit as st
 
 from decisiontrace import store
@@ -36,6 +38,10 @@ def render() -> None:
     reviewer = st.text_input("Your name (reviewer)", key="review_reviewer")
 
     for card in drafts:
+        # shortcut: the clock starts when the card first appears in this browser
+        # session, so with several drafts on screen it also counts time spent on
+        # the others; review one card at a time in the evaluation sessions.
+        shown = st.session_state.setdefault(f"review_shown_{card.id}", time.monotonic())
         with st.container(border=True):
             if card.drafted_by == MOCK:
                 st.warning(MOCK_LABEL)
@@ -62,7 +68,7 @@ def render() -> None:
                 continue
 
             try:
-                review(card, reviewer, action)
+                review(card, reviewer, action, seconds=time.monotonic() - shown)
                 store.upsert(card, store.DEFAULT_PATH)
             except ValueError as exc:
                 st.error(str(exc))

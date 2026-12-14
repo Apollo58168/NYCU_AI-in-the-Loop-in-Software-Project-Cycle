@@ -36,6 +36,8 @@ class Card:
     drafted_by: str  # "mock" or the LLM model name
     status: str = "draft"  # one of STATUSES
     reviewer: str | None = None
+    reviewed_at: str | None = None  # UTC time of the approve or reject
+    review_seconds: int | None = None  # how long the card was on the reviewer's screen
     warnings: list[str] = field(default_factory=list)
     id: str = field(default_factory=_new_id)
     created_at: str = field(default_factory=_now)
