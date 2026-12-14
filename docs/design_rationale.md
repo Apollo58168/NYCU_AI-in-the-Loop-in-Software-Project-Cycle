@@ -1,6 +1,6 @@
 # Design Rationale
 
-DecisionTrace turns a pasted team discussion into a decision card, has a teammate other than the author approve or reject it, and answers "why did we decide this?" only from approved cards. Since #36 (merged 2026-11-27), Claude drafts the card when `ANTHROPIC_API_KEY` is set, and the keyword MOCK drafts it otherwise; every card says which one drafted it. **Everything tested below used the MOCK:** Group 11's review (2026-11-24) and the two user-testing sessions (2026-11-25, branch `c-ask-sources`) both ran before #36 was merged.
+DecisionTrace turns a pasted team discussion into a decision card, has a teammate other than the author approve or reject it, and answers "why did we decide this?" only from approved cards. Since #36 (merged 2026-11-28, Taiwan time), Claude drafts the card when `ANTHROPIC_API_KEY` is set, and the keyword MOCK drafts it otherwise; every card says which one drafted it. **Everything tested below used the MOCK:** Group 11's review (2026-11-24) and the two user-testing sessions (2026-11-25, branch `c-ask-sources`) both ran before #36 was merged.
 
 The choices below were shaped by three sources:
 - **CP1 interviews** (2026-10-23): R1, a late joiner who spent ~1.5 h looking for why timestamps were stored as text; R2, the "team memory" person whose own decision log died by week 7.
