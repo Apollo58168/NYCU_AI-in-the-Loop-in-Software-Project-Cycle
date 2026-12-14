@@ -129,3 +129,13 @@
 - **What I changed:** The system prompt is copied into `CLAUDE.md` instead of only linked, because CP2 grades the file as the system prompt; the test keeps the copy identical to `prompts/draft_card.md`, which the code sends. The prompt card's "draft only the first decision" row still described the rule from before E11, so it was corrected.
 - **Human decision and reason:** One short file that points to the prompt card for details, so the two documents do not repeat each other and drift.
 - **Repository result:** [PR #43 — CLAUDE.md describing the AI integration](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/43)
+
+## 2026-12-14 — MOCK drops the chat speaker's name from the decision (module D, #38)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to fix #38: the MOCK copied "Bob:" into the decision; drop a leading speaker label from the decision and reason, keep the verbatim quote unchanged, and test it with the sample-discussion input.
+- **Output:** `drop_speaker()` in `decisiontrace/drafter.py`, applied in `_mock_fields()`; a new test with the #38 input and a parametrized test of `drop_speaker()`; `test_english_discussion` updated.
+- **What I retained:** All of it, after reading the diff and running `uv run pytest` (165 passed, 4 xfailed); the MOCK prompt suite is unchanged at 15 of 19. Removing the call from the decision fails 2 tests.
+- **What I changed:** The first label pattern allowed any 20 characters before a colon, which would have cut "Our reason is simple:" from a reason. It is now at most two words of letters, and a label that is itself a marker ("Agreed:", "Decided:") stays.
+- **Human decision and reason:** The quote keeps the label, so it is still word for word in the pasted text and `check_quote()` passes; only the fields a reviewer reads as the decision and reason change.
+- **Repository result:** PR link added after the PR is opened.

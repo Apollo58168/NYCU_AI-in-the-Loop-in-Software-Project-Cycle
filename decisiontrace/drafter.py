@@ -34,6 +34,14 @@ _ALTERNATIVE = re.compile(
 )
 
 
+# A chat speaker label at the start of a sentence: "Bob: ", "Mary Jane: ",
+# "小明：". At most two words of letters, so "Week 3:" and the start of a
+# sentence like "Our reason is simple: ..." are not mistaken for a speaker.
+_SPEAKER = re.compile(
+    r"^([A-Za-z\u4e00-\u9fff][A-Za-z\u4e00-\u9fff.'-]{0,19}(?: [A-Za-z][A-Za-z.'-]{0,19})?)[:：]\s*"
+)
+
+
 def split_sentences(text: str) -> list[str]:
     """Split on English and Chinese sentence punctuation and line breaks."""
     return [s.strip() for s in _SENTENCE_END.split(text) if s.strip()]
@@ -88,6 +96,18 @@ def _alternatives(text: str) -> list[str]:
     return found
 
 
+def drop_speaker(sentence: str) -> str:
+    """Remove a leading chat speaker label ("Bob: ") from a sentence (#38).
+
+    A label that is itself a decision or reason marker ("Agreed:",
+    "Decided:") is part of the sentence and stays.
+    """
+    match = _SPEAKER.match(sentence)
+    if not match or _DECISION.search(match.group(1)) or _REASON.search(match.group(1)):
+        return sentence
+    return sentence[match.end():] or sentence
+
+
 def _mock_fields(text: str, warnings: list[str]) -> dict:
     """The card fields the keyword rules find in `text`."""
     sentences = split_sentences(text)
@@ -109,9 +129,10 @@ def _mock_fields(text: str, warnings: list[str]) -> dict:
             f"The text states {len(decision_indexes)} decisions; only the first was "
             "drafted. Paste one discussion per decision."
         )
+    # The quote keeps the speaker, so it stays word for word in the text.
     return {
-        "decision": decision,
-        "reason": reason or UNKNOWN,
+        "decision": drop_speaker(decision),
+        "reason": drop_speaker(reason) if reason else UNKNOWN,
         "verbatim_quote": reason or decision,
         "alternatives": _alternatives(text),
         "confidence": "medium" if reason and not from_next else "low",
