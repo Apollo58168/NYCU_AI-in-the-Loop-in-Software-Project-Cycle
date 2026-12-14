@@ -138,4 +138,4 @@
 - **What I retained:** All of it, after reading the diff and running `uv run pytest` (165 passed, 4 xfailed); the MOCK prompt suite is unchanged at 15 of 19. Removing the call from the decision fails 2 tests.
 - **What I changed:** The first label pattern allowed any 20 characters before a colon, which would have cut "Our reason is simple:" from a reason. It is now at most two words of letters, and a label that is itself a marker ("Agreed:", "Decided:") stays.
 - **Human decision and reason:** The quote keeps the label, so it is still word for word in the pasted text and `check_quote()` passes; only the fields a reviewer reads as the decision and reason change.
-- **Repository result:** PR link added after the PR is opened.
+- **Repository result:** [PR #51 — drop the chat speaker's name from the MOCK's decision](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/51)
