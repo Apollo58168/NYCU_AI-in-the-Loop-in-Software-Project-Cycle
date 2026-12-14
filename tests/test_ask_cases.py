@@ -96,3 +96,21 @@ def test_cited_cards_show_when_they_were_drafted():
     assert "[s-poll] Use polling every 10 seconds for the live board (drafted 2026-10-02)" in result.text
 
 
+
+def test_sample_discussion_drafts_a_new_decision():
+    # #39: the discussion that README step 3 pastes must not repeat a sample
+    # card, so the five steps end with a visibly new decision, and the README's
+    # question about it is first "waiting for review", then answered by it.
+    from decisiontrace.drafter import MOCK, draft_card
+    from decisiontrace.sample_data import SAMPLE_DISCUSSION
+
+    cards = sample_cards()
+    new = draft_card(SAMPLE_DISCUSSION, "Alice")
+    assert new.drafted_by == MOCK
+    question = "Why is every pull request tested automatically?"
+    assert answer(question, cards + [new]).waiting_ids == [new.id]
+    new.status = "approved"
+    assert answer(question, cards + [new]).card_ids == [new.id]
+    # The new card does not change any other answer in the table.
+    for other, expected in CASES:
+        assert answer(other, cards + [new]).card_ids == expected
