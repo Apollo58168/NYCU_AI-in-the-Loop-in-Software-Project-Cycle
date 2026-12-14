@@ -159,3 +159,13 @@
 - **What I changed:** The protocol lists what we scaled down from CP1 §4 (our own repository as the artifact set, 6–8 participants, no pilot), so the report can state these as limitations. After 蔡尚融's Request changes (and 周廷威's note on #45): the two reviewers now split one batch of cards at a card id written in the protocol, so each card is reviewed once and there is one `review_cards.json`; `eval_stats` gives criterion 4 a verdict (≥ 60% approved and median ≤ 120 s, undecided below 10 cards) with tests on each side of both bars; and criterion 1 says "not decided yet" before any session instead of "not met" (173 passed, 4 xfailed; each new test failed when I moved its threshold).
 - **Human decision and reason:** The numbers in the CP3 report come from this script run on the raw sheet, not from hand calculation, so anyone can re-run them.
 - **Repository result:** this PR
+
+## 2026-12-14 — Ground truth list B for the CP3 evaluation (蔡尚融)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to write my independent ground-truth list for `docs/eval/protocol.md` section 0, step 2 (#47): every significant decision in PR #1–#44, the issues and the files on `main` at 4c5f327, with the reason each source states, quoted word for word and linked, and `not recorded` where no source gives one. It was told not to open 林彥宇's list.
+- **Output:** `docs/eval/ground_truth_shangjung.md`: 37 decisions with a recorded reason (B01–B37), 4 whose reason was never recorded (N1–N4), and proposed Q1–Q3 with a second choice each.
+- **What I retained:** All of it, after reading every row against its link. A script checked that each quote appears word for word in the downloaded PR and issue text or in the named file; two quotes that crossed a line break in the source were shortened.
+- **What I changed:** The file is named with `shangjung` instead of my Chinese name.
+- **Human decision and reason:** The three questions stay proposals; the final three are chosen after 周廷威 settles the two lists, as the protocol says.
+- **Repository result:** branch `eval/ground-truth-shangjung`, committed before seeing 林彥宇's list; the PR is opened once both lists are committed.
