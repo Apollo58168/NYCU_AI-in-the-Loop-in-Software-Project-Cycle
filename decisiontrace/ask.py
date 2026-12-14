@@ -8,7 +8,8 @@ Chinese characters is cut into overlapping two-character pieces (bigrams).
 An answer uses up to MAX_SOURCES cards and cites each one by id and verbatim
 quote, so the reader can check every statement against its source. When no
 approved card matches, the answer says why: a matching card is still waiting
-for review, a matching card was rejected, or nothing matches at all. Those
+for review, was sent back to its author, or was rejected, or nothing matches
+at all. Those
 cards are named by id and decision only; their reason and quote are never
 shown, because no teammate has accepted them.
 """
@@ -25,6 +26,10 @@ WAITING_NOTE = (
     "A matching card is waiting for review, so it is not an answer yet. "
     "A teammate who did not write it can approve or reject it in the Review tab:"
 )
+SENT_BACK_NOTE = (
+    "A matching card was sent back to its author to add what is missing, so it "
+    "is not an answer yet:"
+)
 REJECTED_NOTE = (
     "A matching card was rejected in review, so the team did not accept it "
     "as a decision:"
@@ -34,9 +39,6 @@ NOT_RECORDED_NOTE = (
     "reason may never have been recorded. Check the original discussion or ask the team."
 )
 MAX_SOURCES = 3
-
-# Statuses that mean "not decided yet": a draft, or a card sent back to its author.
-_WAITING_STATUSES = ("draft", "needs_author")
 
 # Words that appear in almost every question or card, so matching on them
 # would make an unrelated card look relevant.
@@ -61,7 +63,8 @@ _CJK_RUN = re.compile(r"[㐀-䶿一-鿿]+")
 class Answer:
     text: str
     card_ids: list[str] = field(default_factory=list)  # approved cards cited
-    waiting_ids: list[str] = field(default_factory=list)  # matching, not reviewed yet
+    waiting_ids: list[str] = field(default_factory=list)  # matching drafts, not reviewed yet
+    sent_back_ids: list[str] = field(default_factory=list)  # matching, sent back to the author
     rejected_ids: list[str] = field(default_factory=list)  # matching, rejected
 
 
@@ -125,20 +128,25 @@ def _named(cards: list[Card]) -> str:
 
 
 def _not_found(question: str, cards: list[Card]) -> Answer:
-    """Say why there is no answer: waiting for review, rejected, or not recorded."""
-    waiting = _matching(question, cards, _WAITING_STATUSES)
+    """Say why there is no answer: waiting for review, sent back, rejected, or not recorded.
+
+    Only drafts get the Review tab advice: review() accepts nothing else, so a
+    card sent back to its author has its own note.
+    """
+    waiting = _matching(question, cards, ("draft",))
+    sent_back = _matching(question, cards, ("needs_author",))
     rejected = _matching(question, cards, ("rejected",))
     parts = [NO_ANSWER]
-    if waiting:
-        parts.append(f"{WAITING_NOTE}\n{_named(waiting)}")
-    if rejected:
-        parts.append(f"{REJECTED_NOTE}\n{_named(rejected)}")
-    if not waiting and not rejected:
+    for note, found in ((WAITING_NOTE, waiting), (SENT_BACK_NOTE, sent_back), (REJECTED_NOTE, rejected)):
+        if found:
+            parts.append(f"{note}\n{_named(found)}")
+    if not (waiting or sent_back or rejected):
         parts.append(NOT_RECORDED_NOTE)
     return Answer(
         "\n\n".join(parts),
         [],
         [c.id for c in waiting],
+        [c.id for c in sent_back],
         [c.id for c in rejected],
     )
 
@@ -148,8 +156,8 @@ def answer(question: str, cards: list[Card]) -> Answer:
 
     Raises ValueError for an empty question. Only approved cards are used as
     an answer. If none matches, the text starts with NO_ANSWER and says why:
-    the matching cards that are waiting for review or were rejected (by id and
-    decision only), or NOT_RECORDED_NOTE when no card matches at all. A reason
+    the matching cards that are waiting for review, were sent back to their
+    author, or were rejected (by id and decision only), or NOT_RECORDED_NOTE when no card matches at all. A reason
     or quote that is "unknown" stays "unknown": nothing is filled in.
     """
     if not question or not question.strip():

@@ -6,6 +6,7 @@ from decisiontrace.ask import (
     NO_ANSWER,
     NOT_RECORDED_NOTE,
     REJECTED_NOTE,
+    SENT_BACK_NOTE,
     WAITING_NOTE,
     answer,
     tokens,
@@ -64,14 +65,25 @@ def test_cards_that_are_not_approved_are_never_used(status):
     assert "proxy drops sockets" not in result.text
 
 
-@pytest.mark.parametrize("status", ["draft", "needs_author"])
-def test_matching_card_waiting_for_review_is_named(status):
-    waiting = make_card("Use polling for live updates", "proxy drops sockets", status=status)
+def test_matching_card_waiting_for_review_is_named():
+    waiting = make_card("Use polling for live updates", "proxy drops sockets", status="draft")
     result = answer("Why polling?", [SQLITE, waiting])
-    assert (result.waiting_ids, result.rejected_ids) == ([waiting.id], [])
+    assert (result.waiting_ids, result.sent_back_ids, result.rejected_ids) == ([waiting.id], [], [])
     assert result.text == (
         f"{NO_ANSWER}\n\n{WAITING_NOTE}\n- [{waiting.id}] Use polling for live updates"
     )
+
+
+def test_matching_card_sent_back_to_its_author_is_named_without_review_advice():
+    # review() accepts only drafts, so "approve or reject it in the Review tab"
+    # would be advice the reader cannot follow for a card sent back to its author.
+    sent_back = make_card("Use polling for live updates", "proxy drops sockets", status="needs_author")
+    result = answer("Why polling?", [SQLITE, sent_back])
+    assert (result.waiting_ids, result.sent_back_ids, result.rejected_ids) == ([], [sent_back.id], [])
+    assert result.text == (
+        f"{NO_ANSWER}\n\n{SENT_BACK_NOTE}\n- [{sent_back.id}] Use polling for live updates"
+    )
+    assert "Review tab" not in result.text
 
 
 def test_matching_rejected_card_is_named():
@@ -84,12 +96,15 @@ def test_matching_rejected_card_is_named():
     assert NOT_RECORDED_NOTE not in result.text
 
 
-def test_waiting_and_rejected_cards_are_both_named():
+def test_waiting_sent_back_and_rejected_cards_are_all_named():
     waiting = make_card("Use polling for live updates", "simple", status="draft")
+    sent_back = make_card("Keep polling every 5 seconds", "unknown", status="needs_author")
     rejected = make_card("Stop polling, use SSE", "polling was slow", status="rejected")
-    result = answer("polling", [waiting, rejected])
-    assert (result.waiting_ids, result.rejected_ids) == ([waiting.id], [rejected.id])
-    assert result.text.index(WAITING_NOTE) < result.text.index(REJECTED_NOTE)
+    result = answer("polling", [rejected, sent_back, waiting])
+    assert (result.waiting_ids, result.sent_back_ids, result.rejected_ids) == (
+        [waiting.id], [sent_back.id], [rejected.id]
+    )
+    assert result.text.index(WAITING_NOTE) < result.text.index(SENT_BACK_NOTE) < result.text.index(REJECTED_NOTE)
 
 
 def test_weak_match_with_a_draft_is_not_named():
@@ -104,7 +119,7 @@ def test_weak_match_with_a_draft_is_not_named():
 def test_no_match_says_it_was_never_recorded():
     result = answer("What colour is the logo?", [POLLING, SQLITE, CHINESE])
     assert result.text == NOT_RECORDED
-    assert (result.card_ids, result.waiting_ids, result.rejected_ids) == ([], [], [])
+    assert (result.card_ids, result.waiting_ids, result.sent_back_ids, result.rejected_ids) == ([], [], [], [])
 
 
 def test_question_of_only_common_words_gives_fallback():
