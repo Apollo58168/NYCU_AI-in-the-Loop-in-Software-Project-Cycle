@@ -2,7 +2,14 @@ import pytest
 from streamlit.testing.v1 import AppTest
 
 from decisiontrace import store
-from decisiontrace.ask import NO_ANSWER, answer, tokens
+from decisiontrace.ask import (
+    NO_ANSWER,
+    NOT_RECORDED_NOTE,
+    REJECTED_NOTE,
+    WAITING_NOTE,
+    answer,
+    tokens,
+)
 from decisiontrace.cards import Card
 
 
@@ -44,26 +51,68 @@ def test_chinese_question_matches_chinese_card():
     assert result.card_ids == [CHINESE.id]
 
 
+NOT_RECORDED = f"{NO_ANSWER}\n\n{NOT_RECORDED_NOTE}"
+
+
 @pytest.mark.parametrize("status", ["draft", "rejected", "needs_author"])
 def test_cards_that_are_not_approved_are_never_used(status):
     unapproved = make_card("Use polling for live updates", "proxy drops sockets", status=status)
     result = answer("polling", [unapproved])
-    assert result.text == NO_ANSWER
     assert result.card_ids == []
+    assert result.text.startswith(NO_ANSWER)
+    # Named so the reader knows it exists, but its reason is never shown as an answer.
+    assert "proxy drops sockets" not in result.text
 
 
-def test_no_match_gives_exact_fallback():
+@pytest.mark.parametrize("status", ["draft", "needs_author"])
+def test_matching_card_waiting_for_review_is_named(status):
+    waiting = make_card("Use polling for live updates", "proxy drops sockets", status=status)
+    result = answer("Why polling?", [SQLITE, waiting])
+    assert (result.waiting_ids, result.rejected_ids) == ([waiting.id], [])
+    assert result.text == (
+        f"{NO_ANSWER}\n\n{WAITING_NOTE}\n- [{waiting.id}] Use polling for live updates"
+    )
+
+
+def test_matching_rejected_card_is_named():
+    rejected = make_card("Switch to server-sent events", "polling felt slow", status="rejected")
+    result = answer("Did we switch to server-sent events?", [POLLING, rejected])
+    assert (result.waiting_ids, result.rejected_ids) == ([], [rejected.id])
+    assert result.text == (
+        f"{NO_ANSWER}\n\n{REJECTED_NOTE}\n- [{rejected.id}] Switch to server-sent events"
+    )
+    assert NOT_RECORDED_NOTE not in result.text
+
+
+def test_waiting_and_rejected_cards_are_both_named():
+    waiting = make_card("Use polling for live updates", "simple", status="draft")
+    rejected = make_card("Stop polling, use SSE", "polling was slow", status="rejected")
+    result = answer("polling", [waiting, rejected])
+    assert (result.waiting_ids, result.rejected_ids) == ([waiting.id], [rejected.id])
+    assert result.text.index(WAITING_NOTE) < result.text.index(REJECTED_NOTE)
+
+
+def test_weak_match_with_a_draft_is_not_named():
+    # Same rule as for answers: a long question needs two shared keywords, so a
+    # draft that shares only "server" is not offered as the missing decision.
+    draft = make_card("Rent a server for the demo", "the lab machines are slow", status="draft")
+    result = answer("Did we switch the live board to server-sent events?", [draft])
+    assert result.waiting_ids == []
+    assert result.text == NOT_RECORDED
+
+
+def test_no_match_says_it_was_never_recorded():
     result = answer("What colour is the logo?", [POLLING, SQLITE, CHINESE])
-    assert result.text == "No approved decision found."
-    assert result.card_ids == []
+    assert result.text == NOT_RECORDED
+    assert (result.card_ids, result.waiting_ids, result.rejected_ids) == ([], [], [])
 
 
 def test_question_of_only_common_words_gives_fallback():
-    assert answer("What did we decide?", [POLLING]).text == NO_ANSWER
+    assert answer("What did we decide?", [POLLING]).text == NOT_RECORDED
 
 
 def test_no_cards_gives_fallback():
-    assert answer("polling", []).text == NO_ANSWER
+    assert answer("polling", []).text == NOT_RECORDED
 
 
 @pytest.mark.parametrize("question", ["", "   ", "\n"])
@@ -117,3 +166,19 @@ def test_tab_shows_error_for_broken_data_file(tmp_path, monkeypatch):
     at.button(key="ask_button").click().run()
     assert not at.exception
     assert at.error
+
+
+def test_tab_says_a_matching_card_is_waiting_for_review(tmp_path, monkeypatch):
+    waiting = make_card("Use polling for live updates", "proxy drops sockets", status="draft")
+    at = _ask(tmp_path, monkeypatch, "Why polling?", [SQLITE, waiting])
+    shown = " ".join(i.value for i in at.info)
+    assert "waiting for review" in shown
+    assert f"[{waiting.id}] Use polling for live updates" in shown
+    assert "proxy drops sockets" not in shown
+    assert "Source card" not in " ".join(m.value for m in at.markdown)
+
+
+def test_tab_says_when_nothing_was_recorded(tmp_path, monkeypatch):
+    at = _ask(tmp_path, monkeypatch, "What colour is the logo?", [POLLING])
+    # at.info also holds the Review tab's "No draft cards" note, since every tab renders.
+    assert NOT_RECORDED in [i.value for i in at.info]
