@@ -138,4 +138,14 @@
 - **What I retained:** All of it, after reading the diff and running `uv run pytest` (163 passed, 4 xfailed). To check that the tests can fail, I removed the line that sets `reviewed_at` (three tests failed) and the line that restarts the clock (one test failed).
 - **What I changed:** The first version timed each card from when it first appeared. A self-review found that `st.tabs` renders every tab at once, so with several drafts each card's time would include all the earlier cards. Now there is one clock per session, restarted after each review. The remaining limit (the first card counts from page load) is a `shortcut:` comment, and the protocol says to reload the page when the reviewer starts. After 周廷威's Request changes, the clock is also cleared while there are no drafts, so a draft added later in the same session is not timed from the last review; one more test covers it (164 passed; without the fix it records 480 s instead of 30 s).
 - **Human decision and reason:** The time is measured in code rather than with a stopwatch, so every reviewer session is timed the same way and the raw times are saved with the cards.
-- **Repository result:** this PR (module B, CP3)
+- **Repository result:** #45 (module B, CP3)
+
+## 2026-12-14 — Changes after CP2 feedback
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I gave Claude Code the CP2 feedback (A1–A4, B1–B4) and asked it to fix what can still be fixed in the repository and to record the rest as Phase 3 changes.
+- **Output:** the new header of `docs/design_rationale.md`, Section 1 of `AI_GUIDELINES.md`, and the `DECISIONS.md` entry "Changes after CP2 feedback".
+- **What I retained:** All three, after checking the tool claims against `PROMPT_LOG.md`: every entry since 11/23 names Claude Code, and the only Codex entry is Week 3.
+- **What I changed:** The worksheet and the late DECISIONS entry (B3, B4) are left as they are; the entry says so instead of rewriting them.
+- **Human decision and reason:** The CP2 feedback is about records that lagged behind the work, so the fix is to record Phase 3 decisions on the day they are made.
+- **Repository result:** this PR
