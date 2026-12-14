@@ -181,3 +181,28 @@ def test_second_card_is_timed_from_the_first_review_not_from_page_load(tmp_path,
     at.button(key="review_approve_c2").click().run()
     assert not at.exception
     assert [c.review_seconds for c in store.load(path)] == [50, 30]
+
+
+def test_clock_restarts_when_a_new_draft_appears_after_an_empty_list(tmp_path, monkeypatch):
+    # With no drafts left, the wait until the next draft must not count as review time.
+    import time
+
+    now = [0.0]
+    monkeypatch.setattr(time, "monotonic", lambda: now[0])
+    path = tmp_path / "cards.json"
+    store.save([_card()], path)
+    monkeypatch.setattr(store, "DEFAULT_PATH", path)
+    at = AppTest.from_file("../app/main.py").run()
+    at.text_input(key="review_reviewer").input("Bob")
+    now[0] = 50
+    at.button(key="review_approve_c1").click().run()
+    now[0] = 500
+    second = _card()
+    second.id = "c2"
+    store.upsert(second, path)
+    at.run()
+    at.text_input(key="review_reviewer").input("Bob")  # the field was not shown while the list was empty
+    now[0] = 530
+    at.button(key="review_approve_c2").click().run()
+    assert not at.exception
+    assert [c.review_seconds for c in store.load(path)] == [50, 30]

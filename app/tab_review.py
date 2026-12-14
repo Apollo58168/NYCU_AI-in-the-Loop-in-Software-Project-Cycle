@@ -32,6 +32,8 @@ def render() -> None:
 
     drafts = [c for c in cards if c.status == "draft"]
     if not drafts:
+        # Restart the clock when drafts next appear, not from the last review.
+        st.session_state.pop("review_clock", None)
         st.info("No draft cards to review. Draft one in the Draft tab.")
         return
 
