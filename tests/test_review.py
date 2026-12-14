@@ -159,3 +159,25 @@ def test_tab_saves_review_time_and_approved_tab_shows_it(tmp_path, monkeypatch):
     assert saved.review_seconds is not None and saved.review_seconds >= 0
     captions = [c.value for c in at.tabs[3].caption]
     assert any(f"reviewed {saved.reviewed_at} in {saved.review_seconds} s" in c for c in captions)
+
+
+def test_second_card_is_timed_from_the_first_review_not_from_page_load(tmp_path, monkeypatch):
+    # st.tabs renders every tab at once, so a per-card clock would add up the time
+    # spent on all earlier cards.
+    import time
+
+    now = [0.0]
+    monkeypatch.setattr(time, "monotonic", lambda: now[0])
+    second = _card()
+    second.id = "c2"
+    path = tmp_path / "cards.json"
+    store.save([_card(), second], path)
+    monkeypatch.setattr(store, "DEFAULT_PATH", path)
+    at = AppTest.from_file("../app/main.py").run()
+    at.text_input(key="review_reviewer").input("Bob")
+    now[0] = 50
+    at.button(key="review_approve_c1").click().run()
+    now[0] = 80
+    at.button(key="review_approve_c2").click().run()
+    assert not at.exception
+    assert [c.review_seconds for c in store.load(path)] == [50, 30]

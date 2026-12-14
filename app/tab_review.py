@@ -37,11 +37,13 @@ def render() -> None:
 
     reviewer = st.text_input("Your name (reviewer)", key="review_reviewer")
 
+    # One clock per browser session, restarted after each review, so a card's time
+    # is the gap since the previous review. st.tabs renders every tab on load, so
+    # the first card counts from page load. shortcut: reload the page when the
+    # reviewer starts; a per-card "Start" button would be exact.
+    started = st.session_state.setdefault("review_clock", time.monotonic())
+
     for card in drafts:
-        # shortcut: the clock starts when the card first appears in this browser
-        # session, so with several drafts on screen it also counts time spent on
-        # the others; review one card at a time in the evaluation sessions.
-        shown = st.session_state.setdefault(f"review_shown_{card.id}", time.monotonic())
         with st.container(border=True):
             if card.drafted_by == MOCK:
                 st.warning(MOCK_LABEL)
@@ -68,7 +70,7 @@ def render() -> None:
                 continue
 
             try:
-                review(card, reviewer, action, seconds=time.monotonic() - shown)
+                review(card, reviewer, action, seconds=time.monotonic() - started)
                 store.upsert(card, store.DEFAULT_PATH)
             except ValueError as exc:
                 st.error(str(exc))
@@ -82,4 +84,5 @@ def render() -> None:
                         "saves a new draft, and asks another teammate to review it."
                     )
                 st.session_state["review_done"] = message
+                st.session_state["review_clock"] = time.monotonic()
                 st.rerun()
