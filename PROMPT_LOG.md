@@ -158,4 +158,13 @@
 - **Fixed after a self-review:** a typo such as `DecisionTrace` or `q1` silently dropped the row, so the script now stops and names the row. Criterion 1 also needs at least 2 reviewers, so the report now counts them. A test path no longer depends on the working directory.
 - **What I changed:** The protocol lists what we scaled down from CP1 §4 (our own repository as the artifact set, 6–8 participants, no pilot), so the report can state these as limitations. After 蔡尚融's Request changes (and 周廷威's note on #45): the two reviewers now split one batch of cards at a card id written in the protocol, so each card is reviewed once and there is one `review_cards.json`; `eval_stats` gives criterion 4 a verdict (≥ 60% approved and median ≤ 120 s, undecided below 10 cards) with tests on each side of both bars; and criterion 1 says "not decided yet" before any session instead of "not met" (173 passed, 4 xfailed; each new test failed when I moved its threshold).
 - **Human decision and reason:** The numbers in the CP3 report come from this script run on the raw sheet, not from hand calculation, so anyone can re-run them.
+
+## 2026-12-14 — CP3 report layout, appendix and evaluation draft
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to set up the CP3 report sources: who writes which section, what each section must contain according to the CP3 page, plus my own appendix of links and the method part of my evaluation section.
+- **Output:** `docs/cp3_report/README.md`, `05_appendix_links.md`, `03_evaluation.md` (a draft: method, earlier evidence, limitations; the results are left empty).
+- **What I retained:** All three. I checked the earlier evidence against `docs/evaluation_report.md` and `PROMPT_LOG.md` (run 7, 19 of 19, with only four cases repeated; MOCK 15 of 19).
+- **What I changed:** The other sections are not created here. Each author adds their own file in their own PR, so the history shows who wrote what.
+- **Human decision and reason:** The report is kept as Markdown in the repository, so every section has a PR and a reviewer.
 - **Repository result:** this PR
