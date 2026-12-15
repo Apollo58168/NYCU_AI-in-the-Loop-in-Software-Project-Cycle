@@ -1,12 +1,13 @@
 # AI Usage Guidelines
 
-Status: Week 3 draft, with three rules rewritten on 2026-11-24 (Week 12 lab) so a teammate can check them from a pull request.
+Status: Week 3 draft, with three rules rewritten on 2026-11-24 (Week 12 lab) so a teammate can check them from a pull request, and the list of tools in Section 1 updated on 2026-12-14 after CP2 feedback (A3).
 
 ## 1. Tools, Uses, and Boundaries
 
-- We will use OpenAI Codex for repository-scoped work such as generating boilerplate, suggesting small refactors, drafting unit-test skeletons, and updating documentation. We will not merge its output without a human reading the diff, understanding the implementation, and running the relevant checks.
-- We will use ChatGPT for brainstorming requirements, comparing design alternatives, explaining unfamiliar concepts, and drafting non-final documentation. ChatGPT may propose options, but the team makes final product and architecture decisions and records significant choices in `DECISIONS.md`.
-- We may use Claude or Gemini for a second opinion on requirements, designs, or debugging when the first model's answer is uncertain. A second model's agreement is not treated as proof of correctness; claims that affect the project must still be checked against source documentation, code, or tests.
+- Since the walking skeleton (2026-11-23), every member uses **Claude Code** (Claude Opus 5.5) for repository work: code, tests, documentation, and running the prompt suite. We do not merge its output until a human has read the diff, can explain it, and has run the relevant checks. `PROMPT_LOG.md` records which tool and model produced each kept output. OpenAI Codex (GPT-5) was used only once, for the Week 3 documents (PROMPT_LOG.md, 2026-09-21).
+- Chat assistants may be used to brainstorm requirements, compare design alternatives or explain unfamiliar concepts. They may propose options, but the team makes the final product and architecture decisions and records significant choices in `DECISIONS.md`.
+- A second model's agreement is not proof of correctness. Claims that affect the project must still be checked against source documentation, code or tests.
+- DecisionTrace itself calls Claude through the Anthropic API (`decisiontrace/llm.py`, see `CLAUDE.md`). That use is governed by the DecisionTrace rules below, not by this list of team tools.
 - When AI wrote code or tests in a PR, the "How I checked it" section names (a) one deliberate break of the new code, such as a removed check or a changed condition, and how many tests failed because of it, and (b) at least one input the author tried by hand in the running app that is not already a test case, and what the app showed. A PR without both is not approved.
 - Authentication, authorization, secrets, privacy-sensitive data handling, destructive data operations, and other security-critical behavior must be designed and reviewed by humans. Real credentials, personal information, or confidential data must never be pasted into an AI tool.
 - In DecisionTrace, AI may extract, summarize, and suggest a decision candidate from GitHub pull requests, issues, commits, and meeting notes. Each candidate contains a decision, reason, source references, alternatives, confidence, and review status.

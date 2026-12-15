@@ -237,3 +237,19 @@ Each incoming steward records the handover on the day it happens, in a short PR.
 
 **This turn (周廷威, 12/15):** review and merge #45 and #46; review 蔡凱旭's code PR when it is opened; settle any disagreement between the two ground-truth lists (林彥宇, 蔡尚融, due 12/15 noon).  
 **Next handover:** 周廷威 → 蔡凱旭 at the end of 12/15, recorded by 蔡凱旭 on 12/16.
+
+## 2026-12-14 — Changes after CP2 feedback
+**What:** Each point of the CP2 feedback, and what we change for Phase 3. Recorded on the day the team plan for CP3 was written, in the PR that makes the first changes.
+
+| CP2 point | What we change | Who, where |
+| --- | --- | --- |
+| A1: `docs/design_rationale.md` still said drafting was a MOCK after #36 connected Claude, so it was unclear which mode the tests used | The header now says that Claude drafts when a key is set, and that Group 11's review and the P1/P2 sessions all used the MOCK. The CP3 evaluation names the drafter used in each session. | 林彥宇, this PR; 林彥宇 in the CP3 evaluation |
+| A3: Section 1 of `AI_GUIDELINES.md` still named Codex and ChatGPT | Section 1 now names Claude Code, which every member has used since 11/23, and the single Codex use in Week 3. | 林彥宇, this PR |
+| B1: 林彥宇's share of the code was small (~11%) | In Phase 3, 林彥宇 writes code in module B (#45, review time) and the analysis of the evaluation data. The CP3 report assembly is planned around those PRs, not instead of them. | 林彥宇 |
+| B2: review was weak in the walking skeleton (no approvals, "LGTM") | Every Phase 3 code PR has a named reviewer. When the reviewer finds a real problem, they use GitHub's **Request changes**; the author fixes it, and the reviewer then approves with a comment that names what they checked. Reviews are done on the day the PR is opened. | All; reviewers are listed in the CP3 plan |
+| B3: Phase 1 decisions were thin, and the MOCK decision was recorded two days late | Phase 3 decisions are written in the PR that makes them, on the day they are made (this entry is the first). Steward handovers are written by the incoming steward on the day of the handover. | All |
+| B4: the walking-skeleton worksheet was filled in from PR history two days later | It cannot be redone afterwards. For CP3, each evaluation session is recorded in `docs/eval/sessions.csv` during the session, by the member who runs it. | All |
+
+**Why:** All six points are about records that lagged behind the work, or about review that did not change anything. CP3 grades the same two things: "recorded as you made them" for DECISIONS.md, and "review led to real changes" for Phase 3 collaboration.  
+**Alternative rejected:** Rewriting the CP2-era records (the worksheet, past DECISIONS dates) to look on time. They stay as they are, and this entry says what changed.  
+**Led by:** 林彥宇
