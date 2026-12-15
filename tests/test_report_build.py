@@ -18,6 +18,16 @@ def test_relative_link_points_at_the_file_on_github():
     assert rf"\href{{{REPO_URL}/blob/main/docs/eval/protocol.md}}{{the protocol}}" in tex
 
 
+@pytest.mark.parametrize("text, url", [
+    ("Repository: https://github.com/Apollo58168/x.", "https://github.com/Apollo58168/x"),
+    ("Q1 is answered in a PR (https://github.com/x/pull/9).", "https://github.com/x/pull/9"),
+    ("See https://github.com/x/pulls?q=is%3Apr, then", r"https://github.com/x/pulls?q=is\%3Apr"),
+])
+def test_bare_url_stops_before_trailing_punctuation(text, url):
+    # a period or bracket inside the link makes it a 404 in the PDF
+    assert r"\url{" + url + "}" in convert(text, MD)
+
+
 def test_nested_list_and_table():
     tex = convert("- a\n    - b\n- c\n\n| x | y |\n| --- | --- |\n| 1 | 2 |\n", MD)
     assert tex.count(r"\begin{itemize}") == 2 and tex.count(r"\end{itemize}") == 2

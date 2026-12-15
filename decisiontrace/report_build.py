@@ -74,7 +74,7 @@ def _url(target: str, md_path: Path) -> str:
 def inline(text: str, md_path: Path) -> str:
     """`code`, **bold**, *italic*, [text](url) and bare URLs; everything else escaped."""
     out, pos = [], 0
-    pattern = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)]+)\)|(https?://\S+)")
+    pattern = re.compile(r"`([^`]+)`|\*\*(.+?)\*\*|\*(.+?)\*|\[([^\]]+)\]\(([^)]+)\)|(https?://\S*[^\s.,;:)])")  # a bare URL never ends in . , ; : )
     for m in pattern.finditer(text):
         out.append(_escape(text[pos:m.start()]))
         code, bold, italic, label, target, bare = m.groups()
