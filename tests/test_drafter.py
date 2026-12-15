@@ -3,6 +3,7 @@ from streamlit.testing.v1 import AppTest
 
 from decisiontrace import store
 from decisiontrace.prompt_suite import is_no_decision
+from decisiontrace.ask import answer
 from decisiontrace.cards import UNKNOWN
 from decisiontrace.drafter import (
     MAX_CHARS,
@@ -11,8 +12,10 @@ from decisiontrace.drafter import (
     NO_DECISION,
     draft_card,
     drop_speaker,
+    is_chat_log,
     split_sentences,
 )
+from decisiontrace.review import review
 
 ENGLISH = (
     "Alice: the WebSocket demo dropped again on the school VM.\n"
@@ -42,8 +45,8 @@ def test_speaker_name_is_not_part_of_the_decision():
     # #38: the merge-day fresh-clone test drafted "Bob: We decided ..." from
     # the sidebar's sample discussion.
     text = (
-        "Alice: the live board froze again behind the school proxy. "
-        "Bob: We decided to use polling every 10 seconds instead of WebSockets. "
+        "Alice: the live board froze again behind the school proxy.\n"
+        "Bob: We decided to use polling every 10 seconds instead of WebSockets.\n"
         "Alice: Good, because WebSockets kept dropping behind the proxy."
     )
     card = draft_card(text, "bob")
@@ -51,6 +54,44 @@ def test_speaker_name_is_not_part_of_the_decision():
     assert card.reason.startswith("Good, because")
     assert card.verbatim_quote.startswith("Alice: Good, because")
     assert card.verbatim_quote in text  # check_quote() kept it
+
+
+@pytest.mark.parametrize(
+    "text, decision",
+    [
+        # 周廷威's review of #51: one labelled line is a topic, not a speaker.
+        ("登入方式：決定用 GitHub OAuth，因為大家都有帳號。", "登入方式：決定用 GitHub OAuth，因為大家都有帳號。"),
+        (
+            "SSE: we decided to drop it because the campus proxy buffers the stream.",
+            "SSE: we decided to drop it because the campus proxy buffers the stream.",
+        ),
+    ],
+)
+def test_a_topic_label_on_one_line_stays(text, decision):
+    assert draft_card(text, "alice").decision == decision
+
+
+def test_ask_still_finds_a_card_with_a_topic_label():
+    # The reproduction from the review: the topic word must stay in the decision,
+    # because Ask matches decision, reason and alternatives, not the quote.
+    card = draft_card("登入方式：決定用 GitHub OAuth，因為大家都有帳號。", "alice")
+    review(card, "bob", "approve")
+    assert answer("登入方式為什麼用 GitHub？", [card]).card_ids == [card.id]
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Alice: hi\nBob: we decided to use uv.", True),
+        ("小明：先討論\n小華：我們決定改用 uv。", True),
+        ("SSE: we decided to drop it.", False),
+        ("登入方式：決定用 GitHub OAuth。\n大家都同意。", False),
+        ("Agreed: we ship Friday.\nDecided: we'll use uv.", False),  # markers, not speakers
+        ("We decided to use uv. Bob: fine.", False),  # a label mid-line is not a line start
+    ],
+)
+def test_is_chat_log(text, expected):
+    assert is_chat_log(text) is expected
 
 
 @pytest.mark.parametrize(

@@ -137,7 +137,7 @@
 - **Output:** `drop_speaker()` in `decisiontrace/drafter.py`, applied in `_mock_fields()`; a new test with the #38 input and a parametrized test of `drop_speaker()`; `test_english_discussion` updated.
 - **What I retained:** All of it, after reading the diff and running `uv run pytest` (165 passed, 4 xfailed); the MOCK prompt suite is unchanged at 15 of 19. Removing the call from the decision fails 2 tests.
 - **What I changed:** The first label pattern allowed any 20 characters before a colon, which would have cut "Our reason is simple:" from a reason. It is now at most two words of letters, and a label that is itself a marker ("Agreed:", "Decided:") stays.
-- **Human decision and reason:** The quote keeps the label, so it is still word for word in the pasted text and `check_quote()` passes; only the fields a reviewer reads as the decision and reason change.
+- **Human decision and reason:** The quote keeps the label, so it is still word for word in the pasted text and `check_quote()` passes; only the fields a reviewer reads as the decision and reason change. After 周廷威's review (Request changes on #51), a label is removed only when two or more lines start with one (a chat log): a single labelled line such as `登入方式：…` or `SSE: …` is a topic, and removing it made Ask unable to find the card. His two inputs and the Ask lookup are now tests; treating every text as a chat log fails 3 of them.
 - **Repository result:** [PR #51 — drop the chat speaker's name from the MOCK's decision](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/51)
 
 ## 2026-12-14 — Claude error messages say whether it was a timeout, a missing key or a used-up quota (module D, CP3)

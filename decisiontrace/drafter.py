@@ -96,14 +96,33 @@ def _alternatives(text: str) -> list[str]:
     return found
 
 
+def _speaker_label(sentence: str) -> re.Match[str] | None:
+    """The leading "Name:" label, unless it is a decision or reason marker
+    ("Agreed:", "Decided:"), which is part of the sentence."""
+    match = _SPEAKER.match(sentence)
+    if not match or _DECISION.search(match.group(1)) or _REASON.search(match.group(1)):
+        return None
+    return match
+
+
+def is_chat_log(text: str) -> bool:
+    """True when two or more lines start with a "Name:" label, as in a pasted chat.
+
+    A single labelled line is usually a topic ("登入方式：…", "SSE: …"), and
+    the topic word is what Ask matches on, so it must stay (周廷威's review of #51).
+    """
+    lines = (line.strip() for line in text.splitlines())
+    return sum(1 for line in lines if _speaker_label(line)) >= 2
+
+
 def drop_speaker(sentence: str) -> str:
     """Remove a leading chat speaker label ("Bob: ") from a sentence (#38).
 
-    A label that is itself a decision or reason marker ("Agreed:",
-    "Decided:") is part of the sentence and stays.
+    Only call this for a chat log (`is_chat_log`); in other text the label
+    is the topic.
     """
-    match = _SPEAKER.match(sentence)
-    if not match or _DECISION.search(match.group(1)) or _REASON.search(match.group(1)):
+    match = _speaker_label(sentence)
+    if not match:
         return sentence
     return sentence[match.end():] or sentence
 
@@ -129,10 +148,12 @@ def _mock_fields(text: str, warnings: list[str]) -> dict:
             f"The text states {len(decision_indexes)} decisions; only the first was "
             "drafted. Paste one discussion per decision."
         )
-    # The quote keeps the speaker, so it stays word for word in the text.
+    # Speaker labels go only in a chat log; the quote always keeps them, so
+    # it stays word for word in the text.
+    chat = is_chat_log(text)
     return {
-        "decision": drop_speaker(decision),
-        "reason": drop_speaker(reason) if reason else UNKNOWN,
+        "decision": drop_speaker(decision) if chat else decision,
+        "reason": (drop_speaker(reason) if chat else reason) if reason else UNKNOWN,
         "verbatim_quote": reason or decision,
         "alternatives": _alternatives(text),
         "confidence": "medium" if reason and not from_next else "low",
