@@ -1,6 +1,6 @@
 # Decisions Log
 
-**Current code steward:** 林彥宇 ([**Apollo58168**](https://github.com/Apollo58168), @Apollo58168), since 2026-11-28 (see the entry *2026-11-28 — Steward handover: 蔡尚融 → 林彥宇* below).
+**Current code steward:** 周廷威 ([**gainsborouo**](https://github.com/gainsborouo), @gainsborouo), from 2026-12-15 (see the entry *2026-12-14 — Steward handover: 林彥宇 → 周廷威* below).
 
 ## 2026-09-21 — Initial code steward
 **What:** [**Apollo**](https://github.com/Apollo58168) is the initial code steward for the team.  
@@ -197,3 +197,59 @@ Left for after merge day: README clone URL to HTTPS (林彥宇, small PR on 11/2
 - A Draft run with an API key on a fresh clone (not done on merge day).
 
 **Next handover:** the Phase 3 steward schedule is not decided yet; the team agrees it after CP2.
+
+## 2026-12-14 — Phase 3 steward turns and PR plan, aiming to hand in CP3 on 12/21
+**What:** For Phase 3 the team follows the CP3 plan that 林彥宇 sent on 12/14. Each member opens one code PR, and a named reviewer reviews it on the day it is opened. The steward role rotates as below, so that every member has been steward at least twice by CP3. The target is to hand in CP3 on the evening of 12/21, after the Final Presentation. The official deadline, 12/24 23:59, is kept only as a fallback.
+
+| Turn | Steward | Reviews and merges |
+| --- | --- | --- |
+| 12/15 | 周廷威 | review and merge 林彥宇's and 蔡凱旭's code PRs |
+| 12/16 | 蔡凱旭 | review 周廷威's and 蔡尚融's code PRs; merge 周廷威's |
+| 12/17–19 | 蔡尚融 | merge the remaining PRs (蔡凱旭 approves 蔡尚融's own); code freeze 12/18 23:59; tag `cp3-demo` on 12/19; a member who is not steward does the fresh-clone test |
+| 12/20–21 | 林彥宇 | review the report section PRs, build the PDF, final check before handing in |
+
+| Author | Code PR | Reviewer | Merge by |
+| --- | --- | --- | --- |
+| 林彥宇 | review time on every card (#45) | 周廷威 | 12/15 |
+| 周廷威 | Ask says why there is no answer; new sample discussion (#49, #39) | 蔡凱旭 | 12/17 |
+| 蔡凱旭 | #38, and Claude error messages that tell a timeout, a missing key and a used-up quota apart | 周廷威 | 12/16 |
+| 蔡尚融 | atomic save, auto-refresh of Review and Approved cards, two people on one local network | 蔡凱旭 | 12/18 |
+
+Each incoming steward records the handover on the day it happens, in a short PR.
+
+**Why:** CP3 checks, for each member, one merged code PR since CP2, one PR that went through Request changes → update → approve, and two steward turns. On 12/14, 林彥宇 had two steward turns and the other three had one each. 12/17 (poster printing) and 12/21 (Final Presentation) leave no free day, so the dates are fixed now.  
+**Alternative rejected:** Aiming for the 12/24 deadline. CP3 says the days after 12/21 are for finishing the report, not starting it.  
+**Led by:** 林彥宇
+
+## 2026-12-14 — Steward handover: 林彥宇 → 周廷威
+**What:** 林彥宇 hands the code steward role to 周廷威. 周廷威 is steward on 12/15, the first Phase 3 turn (entry above). Recorded by 周廷威 on 12/14, the evening the CP3 plan was sent; times are Taiwan time.  
+**Done since the 11/28 handover:**
+- CP2 was handed in with `main` at 4c5f327 (#44). `main` did not change between then and this entry.
+- On 12/14, 林彥宇 wrote the CP3 plan and opened #45 (review time, 16:47), #46 (changes after CP2 feedback, 16:54), #47 (evaluation protocol and analysis, 16:56) and #48 (CP3 report layout, 16:57).
+
+**Open PRs at the handover:**
+- #45 (林彥宇): reviewer 周廷威, merge on 12/15.
+- #46 (林彥宇): reviewer 周廷威.
+- #47 (林彥宇): reviewer 蔡尚融, before 12/15 noon.
+- #48 (林彥宇): reviewer 蔡凱旭, 12/16.
+- #49 (周廷威, opened 12/14 18:03): reviewer 蔡凱旭, merge by 12/17.
+- #45 → #46 → #47 → #48 all add to the end of `PROMPT_LOG.md` and merge in that order; 林彥宇 rebases them. #49 and this PR also add to the end of `PROMPT_LOG.md` or `DECISIONS.md`; keep both sides, in date order.
+
+**This turn (周廷威, 12/15):** review and merge #45 and #46; review 蔡凱旭's code PR when it is opened; settle any disagreement between the two ground-truth lists (林彥宇, 蔡尚融, due 12/15 noon).  
+**Next handover:** 周廷威 → 蔡凱旭 at the end of 12/15, recorded by 蔡凱旭 on 12/16.
+
+## 2026-12-14 — Changes after CP2 feedback
+**What:** Each point of the CP2 feedback, and what we change for Phase 3. Recorded on the day the team plan for CP3 was written, in the PR that makes the first changes.
+
+| CP2 point | What we change | Who, where |
+| --- | --- | --- |
+| A1: `docs/design_rationale.md` still said drafting was a MOCK after #36 connected Claude, so it was unclear which mode the tests used | The header now says that Claude drafts when a key is set, and that Group 11's review and the P1/P2 sessions all used the MOCK. The CP3 evaluation names the drafter used in each session. | 林彥宇, this PR; 林彥宇 in the CP3 evaluation |
+| A3: Section 1 of `AI_GUIDELINES.md` still named Codex and ChatGPT | Section 1 now names Claude Code, which every member has used since 11/23, and the single Codex use in Week 3. | 林彥宇, this PR |
+| B1: 林彥宇's share of the code was small (~11%) | In Phase 3, 林彥宇 writes code in module B (#45, review time) and the analysis of the evaluation data. The CP3 report assembly is planned around those PRs, not instead of them. | 林彥宇 |
+| B2: review was weak in the walking skeleton (no approvals, "LGTM") | Every Phase 3 code PR has a named reviewer. When the reviewer finds a real problem, they use GitHub's **Request changes**; the author fixes it, and the reviewer then approves with a comment that names what they checked. Reviews are done on the day the PR is opened. | All; reviewers are listed in the CP3 plan |
+| B3: Phase 1 decisions were thin, and the MOCK decision was recorded two days late | Phase 3 decisions are written in the PR that makes them, on the day they are made (this entry is the first). Steward handovers are written by the incoming steward on the day of the handover. | All |
+| B4: the walking-skeleton worksheet was filled in from PR history two days later | It cannot be redone afterwards. For CP3, each evaluation session is recorded in `docs/eval/sessions.csv` during the session, by the member who runs it. | All |
+
+**Why:** All six points are about records that lagged behind the work, or about review that did not change anything. CP3 grades the same two things: "recorded as you made them" for DECISIONS.md, and "review led to real changes" for Phase 3 collaboration.  
+**Alternative rejected:** Rewriting the CP2-era records (the worksheet, past DECISIONS dates) to look on time. They stay as they are, and this entry says what changed.  
+**Led by:** 林彥宇

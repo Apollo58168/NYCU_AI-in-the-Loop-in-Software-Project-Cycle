@@ -5,6 +5,8 @@ rerun so it leaves the list; the result message is kept in st.session_state
 so it survives that rerun.
 """
 
+import time
+
 import streamlit as st
 
 from decisiontrace import store
@@ -30,10 +32,18 @@ def render() -> None:
 
     drafts = [c for c in cards if c.status == "draft"]
     if not drafts:
+        # Restart the clock when drafts next appear, not from the last review.
+        st.session_state.pop("review_clock", None)
         st.info("No draft cards to review. Draft one in the Draft tab.")
         return
 
     reviewer = st.text_input("Your name (reviewer)", key="review_reviewer")
+
+    # One clock per browser session, restarted after each review, so a card's time
+    # is the gap since the previous review. st.tabs renders every tab on load, so
+    # the first card counts from page load. shortcut: reload the page when the
+    # reviewer starts; a per-card "Start" button would be exact.
+    started = st.session_state.setdefault("review_clock", time.monotonic())
 
     for card in drafts:
         with st.container(border=True):
@@ -62,7 +72,7 @@ def render() -> None:
                 continue
 
             try:
-                review(card, reviewer, action)
+                review(card, reviewer, action, seconds=time.monotonic() - started)
                 store.upsert(card, store.DEFAULT_PATH)
             except ValueError as exc:
                 st.error(str(exc))
@@ -76,4 +86,5 @@ def render() -> None:
                         "saves a new draft, and asks another teammate to review it."
                     )
                 st.session_state["review_done"] = message
+                st.session_state["review_clock"] = time.monotonic()
                 st.rerun()

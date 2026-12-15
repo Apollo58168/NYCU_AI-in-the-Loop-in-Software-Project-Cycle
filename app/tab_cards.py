@@ -33,7 +33,12 @@ def render() -> None:
             if card.alternatives:
                 st.markdown(f"**Alternatives:** {', '.join(card.alternatives)}")
             drafted = "MOCK (not AI)" if card.drafted_by == MOCK else card.drafted_by
+            reviewed = ""
+            if card.reviewed_at:
+                reviewed = f" · reviewed {card.reviewed_at}"
+                if card.review_seconds is not None:
+                    reviewed += f" in {card.review_seconds} s"
             st.caption(
                 f"Card {card.id} · written by {card.author} · approved by {card.reviewer} · "
-                f"drafted by {drafted} · {card.created_at}"
+                f"drafted by {drafted} · {card.created_at}{reviewed}"
             )

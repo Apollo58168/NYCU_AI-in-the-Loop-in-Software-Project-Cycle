@@ -6,17 +6,25 @@ its author approves it here. This is plain code, no AI.
 
 from __future__ import annotations
 
-from .cards import UNKNOWN, Card
+from .cards import UNKNOWN, Card, _now
 from .drafter import NO_DECISION
 
 # action -> the status the card gets
 _ACTIONS = {"approve": "approved", "reject": "rejected"}
 
 
-def review(card: Card, reviewer: str, action: str, edits: dict | None = None) -> Card:
+def review(
+    card: Card,
+    reviewer: str,
+    action: str,
+    edits: dict | None = None,
+    seconds: float | None = None,
+) -> Card:
     """Approve or reject a draft card; raise ValueError when that is not allowed.
 
-    The card is changed in place and returned, like check_quote().
+    The card is changed in place and returned, like check_quote(). The time of
+    the review is recorded, and `seconds`, when given, as the review time
+    (CP1 criterion 4: median review time per card).
     """
     reviewer = (reviewer or "").strip()
     if not reviewer:
@@ -34,6 +42,11 @@ def review(card: Card, reviewer: str, action: str, edits: dict | None = None) ->
     if action == "approve" and card.decision.strip() in ("", UNKNOWN, NO_DECISION):  # NO_DECISION: cards saved before #18
         raise ValueError("This card has no decision, so it cannot be approved. Reject it instead.")
 
+    if seconds is not None and seconds < 0:
+        raise ValueError("Review time cannot be negative.")
+
     card.status = _ACTIONS[action]
     card.reviewer = reviewer
+    card.reviewed_at = _now()
+    card.review_seconds = None if seconds is None else round(seconds)
     return card
