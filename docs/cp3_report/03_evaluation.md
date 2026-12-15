@@ -15,7 +15,7 @@ The full protocol is in [`docs/eval/protocol.md`](../eval/protocol.md). In short
 
 - **Artifact set:** this repository's history up to PR #44.
 - **Ground truth:** two members each listed the decisions in that history independently, and a third settled disagreements. The list and three questions were committed before any card was drafted. Q1 is answered in a PR, Q2 in an issue or review thread, and Q3 was never recorded.
-- **Cards:** drafted by Claude (`claude-opus-5-5`), and reviewed by outside reviewers, not by us. Review time is recorded by the app (#45).
+- **Cards:** drafted by Claude (`claude-opus-5-5`), and reviewed by two outside reviewers, not by us. The two split one batch, so each card is reviewed once. Review time is recorded by the app (#45).
 - **Retrieval task:** students outside the team are assigned by coin flip to a **manual** group (GitHub only) or a **DecisionTrace** group (Ask and Approved cards only). Each question is capped at 6 minutes; a timeout counts as 360 s and as incorrect. Answers are scored against the ground truth by a member who did not run the session.
 - **Analysis:** `uv run python -m decisiontrace.eval_stats docs/eval/sessions.csv --cards docs/eval/review_cards.json`. Every number below comes from this command.
 
@@ -56,7 +56,7 @@ To be written from the results.
 - **Artifact set:** our own repository, not another team's project as CP1 planned.
 - **Participants:** 6–8, recruited through our contacts in three days. That is too few to rule out individual differences, which is why criterion 3 also requires every DecisionTrace participant to be faster than every manual participant.
 - **Reviewers:** outside reviewers lack a teammate's context.
-- **Review time:** the timer starts when a card first appears on screen (#45).
+- **Review time:** the app times each card as the gap since the previous Approve or Reject; the first card counts from page load, so the page is reloaded when each reviewer sits down (#45).
 - **Pilot:** there was no separate pilot session.
 
 ## What we would test with more time
