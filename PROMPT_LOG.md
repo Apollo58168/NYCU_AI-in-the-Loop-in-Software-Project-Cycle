@@ -168,3 +168,13 @@
 - **What I changed:** The other sections are not created here. Each author adds their own file in their own PR, so the history shows who wrote what.
 - **Human decision and reason:** The report is kept as Markdown in the repository, so every section has a PR and a reviewer.
 - **Repository result:** this PR
+
+## 2026-12-15 — Ground truth, 林彥宇's independent list (CP3 evaluation)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to list the significant decisions in our PR and issue history up to #44, with the reason each source states as a verbatim quote, for the CP3 ground truth (`docs/eval/protocol.md` §0.2). It did not see 蔡尚融's list.
+- **Output:** `docs/eval/ground_truth_yanyu.md`: 11 decisions (9 with a quoted reason, 2 never recorded) and proposed Q1–Q3.
+- **What I retained:** All of it. Claude Code compared every quote character for character with the sources fetched with `gh`, and searched the PRs, issues, commits, docs and CP1 for any reason for the 8000-character cap and the JSON store (none found). I read each decision and its quote and agree that the quote gives the reason for that decision.
+- **What I changed:** Translated from my Chinese working draft into English for the repository.
+- **Human decision and reason:** The list is kept separate from 蔡尚融's so that 周廷威 can settle the differences; neither of us saw the other's list before committing.
+- **Repository result:** this PR
