@@ -16,7 +16,7 @@ The full protocol is in [`docs/eval/protocol.md`](../eval/protocol.md). In short
 - **Artifact set:** this repository's history up to PR #44.
 - **Ground truth:** two members each listed the decisions in that history independently, and a third settled disagreements. The list and three questions were committed before any card was drafted. Q1 is answered in a PR, Q2 in an issue or review thread, and Q3 was never recorded.
 - **Cards:** drafted by Claude (`claude-opus-5-5`), and reviewed by two outside reviewers, not by us. The two split one batch, so each card is reviewed once. Review time is recorded by the app (#45).
-- **Retrieval task:** students outside the team are assigned by coin flip to a **manual** group (GitHub only) or a **DecisionTrace** group (Ask and Approved cards only). Each question is capped at 6 minutes; a timeout counts as 360 s and as incorrect. Answers are scored against the ground truth by a member who did not run the session.
+- **Retrieval task:** students outside the team are assigned by coin flip to a **manual** group (GitHub, limited to the repository as it was at #44, with the session runner watching, because later commits contain the answers) or a **DecisionTrace** group (Ask and Approved cards only). Each question is capped at 6 minutes; a timeout counts as 360 s and as incorrect. Answers are scored against the ground truth by a member who did not run the session.
 - **Analysis:** `uv run python -m decisiontrace.eval_stats docs/eval/sessions.csv --cards docs/eval/review_cards.json`. Every number below comes from this command.
 
 ## Results

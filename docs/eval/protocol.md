@@ -6,7 +6,7 @@ This is how every CP3 session is run, so that four of us run it the same way. It
 
 ## 0. Before any session (12/15)
 
-1. **Artifact set:** this repository's own history, i.e. the PR descriptions and comments, issues and commits up to #44. All four of us agree to use it.
+1. **Artifact set:** this repository's own history, i.e. the PR descriptions and comments, issues and commits up to #44 (commit `4c5f327`). All four of us agree to use it.
 2. **Ground truth:** 林彥宇 and 蔡尚融 each list, **independently and without comparing**, the significant decisions in that history and the reason each source states, with a quote and a link. 周廷威 settles any disagreement. Decisions whose reason was never written down are marked `not recorded`.
 3. **Questions:** three "why" questions taken from the ground truth:
    - Q1: the answer is in a PR description or comment.
@@ -40,7 +40,11 @@ The two reviewers **split one batch** of cards: each card is reviewed once, by R
 ## 3. Retrieval task (12/16–12/18)
 
 1. Assign the group by coin flip at the start of the session, alternating so that both groups end up with at least 3 people:
-   - **manual:** the GitHub repository only. Anything on github.com is allowed, including `DECISIONS.md`.
+   - **manual:** this repository as it was at #44, and nothing else. The repository is public, and everything after #44 (the ground truth files, the settled questions, #45 onward) gives the answers away. Allowed:
+     - the files at commit `4c5f327` (the merge of #44), opened at https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/tree/4c5f327, including `DECISIONS.md`, `docs/` and the commit history from there;
+     - pull requests and issues #1–#44, with their comments and reviews. The PR and issue lists and their search may be used to find them, but only #1–#44 may be opened.
+
+     Not allowed: GitHub code search and the search box at the top (they search `main`, where the ground truth is), the `main` branch, PRs and issues from #45 on, and anything outside GitHub. **The person running the session sits beside the participant and watches the screen.** If the participant opens anything else, write what was opened in that question's `notes` and keep the row.
    - **DecisionTrace:** the app's Ask and Approved cards tabs only, loaded with the reviewed cards.
 2. Read Q1, Q2 and Q3 aloud one at a time and start a stopwatch. "Not recorded" is always an allowed answer. Each question is capped at **6 minutes**: at 6:00, stop and record `timed_out = yes`.
 3. Write each answer down word for word.
