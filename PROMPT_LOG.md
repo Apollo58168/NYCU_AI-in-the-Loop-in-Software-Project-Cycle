@@ -207,6 +207,15 @@
 - **What I retained:** All of it. I built the PDF from the two sections that exist (Evaluation draft, Appendix) and looked at every page: headings, lists, the two tables, links and the Chinese names render; long commands wrap instead of running off the page.
 - **What I changed:** The first version let an HTML line through when it followed a paragraph line; the test for it failed, and the check now runs on every line before converting. After 蔡凱旭's Request changes: a bare URL took a trailing `.` or `)` into the link (a 404 in the PDF); it now stops before `. , ; : )`, with three tests. Deliberate breaks, one at a time: removing the HTML check, the relative-link rewrite or the line breaks in code each fails 1 of 8 tests; the old URL pattern fails 3.
 - **Human decision and reason:** Building on 12/15 instead of 12/20 leaves time to fix conversion problems before the hand-in day, which has no slack.
+
+## 2026-12-17 — Manual group limited to the repository at #44 (protocol §3)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** 蔡尚融 and 周廷威 pointed out that the repository is public, so a manual participant who searches GitHub for "8000 characters" finds the ground truth files from #52 and #54, and after #55 also the questions and answers. I asked Claude Code to change `docs/eval/protocol.md` §3 as the team agreed: the manual group may only use the files at `4c5f327` and PRs and issues #1–#44, with the session runner watching and anything else noted.
+- **Output:** the manual-group bullet in protocol §3, the commit id in §0.1, and the matching sentence in `docs/cp3_report/03_evaluation.md`. After 蔡尚融's review, a limitation in both files: without code search the manual times are an upper bound, which favours DecisionTrace on criterion 3.
+- **What I retained:** All of it.
+- **What I changed:** Nothing.
+- **Human decision and reason:** The PR and issue lists stay allowed, because searching them is how people really look for a reason, and they show titles, not the answers; GitHub code search is not allowed because it searches `main`. No retrieval session had been run yet (`sessions.csv` is empty), so no result is affected.
 - **Repository result:** this PR
 
 ## 2026-12-14 — MOCK drops the chat speaker's name from the decision (module D, #38)

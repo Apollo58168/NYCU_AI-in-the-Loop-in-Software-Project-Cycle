@@ -6,7 +6,7 @@ This is how every CP3 session is run, so that four of us run it the same way. It
 
 ## 0. Before any session (12/15)
 
-1. **Artifact set:** this repository's own history, i.e. the PR descriptions and comments, issues and commits up to #44. All four of us agree to use it.
+1. **Artifact set:** this repository's own history, i.e. the PR descriptions and comments, issues and commits up to #44 (commit `4c5f327`). All four of us agree to use it.
 2. **Ground truth:** 林彥宇 and 蔡尚融 each list, **independently and without comparing**, the significant decisions in that history and the reason each source states, with a quote and a link. 周廷威 settles any disagreement. Decisions whose reason was never written down are marked `not recorded`.
 3. **Questions:** three "why" questions taken from the ground truth:
    - Q1: the answer is in a PR description or comment.
@@ -40,7 +40,11 @@ The two reviewers **split one batch** of cards: each card is reviewed once, by R
 ## 3. Retrieval task (12/16–12/18)
 
 1. Assign the group by coin flip at the start of the session, alternating so that both groups end up with at least 3 people:
-   - **manual:** the GitHub repository only. Anything on github.com is allowed, including `DECISIONS.md`.
+   - **manual:** this repository as it was at #44, and nothing else. The repository is public, and everything after #44 (the ground truth files, the settled questions, #45 onward) gives the answers away. Allowed:
+     - the files at commit `4c5f327` (the merge of #44), opened at https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/tree/4c5f327, including `DECISIONS.md`, `docs/` and the commit history from there;
+     - pull requests and issues #1–#44, with their comments and reviews. The PR and issue lists and their search may be used to find them, but only #1–#44 may be opened.
+
+     Not allowed: GitHub code search and the search box at the top (they search `main`, where the ground truth is), the `main` branch, PRs and issues from #45 on, and anything outside GitHub. **The person running the session sits beside the participant and watches the screen.** If the participant opens anything else, write what was opened in that question's `notes` and keep the row.
    - **DecisionTrace:** the app's Ask and Approved cards tabs only, loaded with the reviewed cards.
 2. Read Q1, Q2 and Q3 aloud one at a time and start a stopwatch. "Not recorded" is always an allowed answer. Each question is capped at **6 minutes**: at 6:00, stop and record `timed_out = yes`.
 3. Write each answer down word for word.
@@ -68,4 +72,5 @@ This prints accuracy, median times, the Q3 results and whether criteria 1–4 ar
 - **Artifact set:** our own repository instead of another past project, because there was no time to get consent from another team. Participants could in principle find answers that we wrote in our own style.
 - **Participants:** 6–8 recruited through our own contacts, in 3 days. That is too few to rule out differences between individuals, so CP1 also requires that every DecisionTrace participant is faster than every manual participant.
 - **Reviewers:** outside reviewers lack a teammate's context, so the review task measures whether a card can be checked against its quote, not full team review.
+- **Manual group without code search:** the repository is public and later commits hold the answers, so the manual group uses only the files at `4c5f327` and PRs and issues #1–#44, without GitHub code search. A real newcomer could use code search, so the manual times are an upper bound, and this favours DecisionTrace on criterion 3.
 - **Pilot:** there is no separate pilot session. The first session counts, and any problem goes in `notes`.
