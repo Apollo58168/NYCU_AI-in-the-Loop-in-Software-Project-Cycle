@@ -148,7 +148,56 @@
 - **What I retained:** All three, after checking the tool claims against `PROMPT_LOG.md`: every entry since 11/23 names Claude Code, and the only Codex entry is Week 3.
 - **What I changed:** The worksheet and the late DECISIONS entry (B3, B4) are left as they are; the entry says so instead of rewriting them.
 - **Human decision and reason:** The CP2 feedback is about records that lagged behind the work, so the fix is to record Phase 3 decisions on the day they are made.
+
+## 2026-12-14 — CP3 evaluation protocol and analysis (module B)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to turn the CP1 §4 evaluation plan into a protocol that four of us can run the same way in 12/16–12/18, plus a raw-data sheet and code that checks the results against criteria 1–4.
+- **Output:** `docs/eval/protocol.md`, the empty `docs/eval/sessions.csv`, `decisiontrace/eval_stats.py` (accuracy, median times, the "not recorded" question reported apart, timeouts as 360 s and incorrect, separation of participant medians, review acceptance and review time), 13 tests in `tests/test_eval_stats.py`, and a README row.
+- **What I retained:** All of it, after `uv run pytest` (169 passed, 4 xfailed). Three deliberate breaks were each caught by tests: dropping the separation check, counting a timeout as 0 s, and removing the check on `group`/`question` values.
+- **Fixed after a self-review:** a typo such as `DecisionTrace` or `q1` silently dropped the row, so the script now stops and names the row. Criterion 1 also needs at least 2 reviewers, so the report now counts them. A test path no longer depends on the working directory.
+- **What I changed:** The protocol lists what we scaled down from CP1 §4 (our own repository as the artifact set, 6–8 participants, no pilot), so the report can state these as limitations. After 蔡尚融's Request changes (and 周廷威's note on #45): the two reviewers now split one batch of cards at a card id written in the protocol, so each card is reviewed once and there is one `review_cards.json`; `eval_stats` gives criterion 4 a verdict (≥ 60% approved and median ≤ 120 s, undecided below 10 cards) with tests on each side of both bars; and criterion 1 says "not decided yet" before any session instead of "not met" (173 passed, 4 xfailed; each new test failed when I moved its threshold).
+- **Human decision and reason:** The numbers in the CP3 report come from this script run on the raw sheet, not from hand calculation, so anyone can re-run them.
+
+## 2026-12-14 — CP3 report layout, appendix and evaluation draft
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to set up the CP3 report sources: who writes which section, what each section must contain according to the CP3 page, plus my own appendix of links and the method part of my evaluation section.
+- **Output:** `docs/cp3_report/README.md`, `05_appendix_links.md`, `03_evaluation.md` (a draft: method, earlier evidence, limitations; the results are left empty).
+- **What I retained:** All three. I checked the earlier evidence against `docs/evaluation_report.md` and `PROMPT_LOG.md` (run 7, 19 of 19, with only four cases repeated; MOCK 15 of 19).
+- **What I changed:** The other sections are not created here. Each author adds their own file in their own PR, so the history shows who wrote what.
+- **Human decision and reason:** The report is kept as Markdown in the repository, so every section has a PR and a reviewer.
 - **Repository result:** this PR
+
+## 2026-12-15 — Ground truth, 林彥宇's independent list (CP3 evaluation)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to list the significant decisions in our PR and issue history up to #44, with the reason each source states as a verbatim quote, for the CP3 ground truth (`docs/eval/protocol.md` §0.2). It did not see 蔡尚融's list.
+- **Output:** `docs/eval/ground_truth_yanyu.md`: 11 decisions (9 with a quoted reason, 2 never recorded) and proposed Q1–Q3.
+- **What I retained:** All of it. Claude Code compared every quote character for character with the sources fetched with `gh`, and searched the PRs, issues, commits, docs and CP1 for any reason for the 8000-character cap and the JSON store (none found). I read each decision and its quote and agree that the quote gives the reason for that decision.
+- **What I changed:** Translated from my Chinese working draft into English for the repository.
+- **Human decision and reason:** The list is kept separate from 蔡尚融's so that 周廷威 can settle the differences; neither of us saw the other's list before committing.
+- **Repository result:** this PR
+
+## 2026-12-14 — Ground truth list B for the CP3 evaluation (蔡尚融)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to write my independent ground-truth list for `docs/eval/protocol.md` section 0, step 2 (#47): every significant decision in PR #1–#44, the issues and the files on `main` at 4c5f327, with the reason each source states, quoted word for word and linked, and `not recorded` where no source gives one. It was told not to open 林彥宇's list.
+- **Output:** `docs/eval/ground_truth_shangjung.md`: 37 decisions with a recorded reason (B01–B37), 4 whose reason was never recorded (N1–N4), and proposed Q1–Q3 with a second choice each.
+- **What I retained:** All of it, after reading every row against its link. A script checked that each quote appears word for word in the downloaded PR and issue text or in the named file; two quotes that crossed a line break in the source were shortened.
+- **What I changed:** The file is named with `shangjung` instead of my Chinese name.
+- **Human decision and reason:** The three questions stay proposals; the final three are chosen after 周廷威 settles the two lists, as the protocol says.
+- **Repository result:** branch `eval/ground-truth-shangjung`, committed before seeing 林彥宇's list; the PR is opened once both lists are committed.
+
+## 2026-12-14 — Ask says why there is no answer; new sample discussion (module C, CP3, #39)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to do my CP3 code PR from our team plan: when no approved card answers, Ask should tell "waiting for review", "rejected" and "never recorded" apart, because P1 and P2 both read "No approved decision found." as "no such decision" (`docs/design_rationale.md`, finding 4); and to fix #39, the sample discussion that repeats the s-poll decision.
+- **Output:** `_not_found()` in `decisiontrace/ask.py`, which reuses the matching rule of `rank()` on drafts and rejected cards and names the matching ones by id and decision only; `waiting_ids` and `rejected_ids` on `Answer`; a new `SAMPLE_DISCUSSION` (every pull request tested automatically); README steps 2 and 4; tests in `tests/test_ask.py` and `tests/test_ask_cases.py`.
+- **What I retained:** All of it, after `uv run pytest` (168 passed, 4 xfailed) and three deliberate breaks: showing the reason of a named card (7 tests fail), not looking up rejected cards (3 fail), and matching drafts without the two-keyword rule (1 fails).
+- **What I changed:** The first sample discussion said "GitHub Actions"; once approved, it answered "How do users log in with GitHub?" with the CI card. The discussion now shares no topic word with the sample cards, and a test checks that the new card changes no other answer in the table. After 蔡凱旭's review on #49, a card sent back to its author (`needs_author`) gets its own note instead of the "approve or reject it in the Review tab" advice, because `review()` accepts only drafts; `sent_back_ids` was added to `Answer`, and two deliberate breaks (never finding sent-back cards, or listing them as waiting again) each fail 2 tests.
+- **Human decision and reason:** A card that is not approved is named but its reason is not shown, so Ask still answers only from approved cards, and the reader learns where the decision stands.
+- **Repository result:** this PR (module C, CP3)
 
 ## 2026-12-14 — MOCK drops the chat speaker's name from the decision (module D, #38)
 

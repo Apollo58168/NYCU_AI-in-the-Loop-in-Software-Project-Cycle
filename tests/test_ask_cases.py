@@ -1,13 +1,15 @@
 """Table-driven Ask cases on the fixed sample history.
 
 Each row is a question a teammate might ask and the cards the answer must cite,
-best first, or [] when the answer must be "No approved decision found.".
+best first, or [] when no approved card may answer it. NOT_FOUND_CASES then
+says what such an answer must name instead: a card waiting for review, a
+rejected card, or neither (never recorded).
 The same table can be reused for the evaluation report.
 """
 
 import pytest
 
-from decisiontrace.ask import NO_ANSWER, answer
+from decisiontrace.ask import NO_ANSWER, NOT_RECORDED_NOTE, answer
 from decisiontrace.sample_data import sample_cards
 
 CASES = [
@@ -36,7 +38,26 @@ def test_sample_question(question, expected):
     result = answer(question, sample_cards())
     assert result.card_ids == expected
     if not expected:
-        assert result.text == NO_ANSWER
+        assert result.text.startswith(NO_ANSWER)
+
+
+NOT_FOUND_CASES = [
+    # question, waiting for review, rejected
+    ("Did we switch to server-sent events?", [], ["s-sse"]),
+    ("How do users log in with GitHub?", ["s-auth"], []),
+    ("What colour is the logo?", [], []),
+    # P1 and P2 read "No approved decision found." as "no such decision" for the
+    # first two of these (2026-11-25); the third was never discussed.
+    ("What do we use to track bugs?", [], []),
+]
+
+
+@pytest.mark.parametrize("question, waiting, rejected", NOT_FOUND_CASES)
+def test_no_answer_says_why(question, waiting, rejected):
+    result = answer(question, sample_cards())
+    assert result.card_ids == []
+    assert (result.waiting_ids, result.rejected_ids) == (waiting, rejected)
+    assert (NOT_RECORDED_NOTE in result.text) == (not waiting and not rejected)
 
 
 def test_every_cited_card_shows_its_id_and_quote():
@@ -74,3 +95,22 @@ def test_cited_cards_show_when_they_were_drafted():
     result = answer("Why do we use polling?", sample_cards())
     assert "[s-poll] Use polling every 10 seconds for the live board (drafted 2026-10-02)" in result.text
 
+
+
+def test_sample_discussion_drafts_a_new_decision():
+    # #39: the discussion that README step 3 pastes must not repeat a sample
+    # card, so the five steps end with a visibly new decision, and the README's
+    # question about it is first "waiting for review", then answered by it.
+    from decisiontrace.drafter import MOCK, draft_card
+    from decisiontrace.sample_data import SAMPLE_DISCUSSION
+
+    cards = sample_cards()
+    new = draft_card(SAMPLE_DISCUSSION, "Alice")
+    assert new.drafted_by == MOCK
+    question = "Why is every pull request tested automatically?"
+    assert answer(question, cards + [new]).waiting_ids == [new.id]
+    new.status = "approved"
+    assert answer(question, cards + [new]).card_ids == [new.id]
+    # The new card does not change any other answer in the table.
+    for other, expected in CASES:
+        assert answer(other, cards + [new]).card_ids == expected
