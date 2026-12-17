@@ -208,3 +208,23 @@
 - **What I changed:** The first version let an HTML line through when it followed a paragraph line; the test for it failed, and the check now runs on every line before converting. After 蔡凱旭's Request changes: a bare URL took a trailing `.` or `)` into the link (a 404 in the PDF); it now stops before `. , ; : )`, with three tests. Deliberate breaks, one at a time: removing the HTML check, the relative-link rewrite or the line breaks in code each fails 1 of 8 tests; the old URL pattern fails 3.
 - **Human decision and reason:** Building on 12/15 instead of 12/20 leaves time to fix conversion problems before the hand-in day, which has no slack.
 - **Repository result:** this PR
+
+## 2026-12-14 — MOCK drops the chat speaker's name from the decision (module D, #38)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to fix #38: the MOCK copied "Bob:" into the decision; drop a leading speaker label from the decision and reason, keep the verbatim quote unchanged, and test it with the sample-discussion input.
+- **Output:** `drop_speaker()` in `decisiontrace/drafter.py`, applied in `_mock_fields()`; a new test with the #38 input and a parametrized test of `drop_speaker()`; `test_english_discussion` updated.
+- **What I retained:** All of it, after reading the diff and running `uv run pytest` (165 passed, 4 xfailed); the MOCK prompt suite is unchanged at 15 of 19. Removing the call from the decision fails 2 tests.
+- **What I changed:** The first label pattern allowed any 20 characters before a colon, which would have cut "Our reason is simple:" from a reason. It is now at most two words of letters, and a label that is itself a marker ("Agreed:", "Decided:") stays.
+- **Human decision and reason:** The quote keeps the label, so it is still word for word in the pasted text and `check_quote()` passes; only the fields a reviewer reads as the decision and reason change. After 周廷威's review (Request changes on #51), a label is removed only when two or more lines start with one (a chat log): a single labelled line such as `登入方式：…` or `SSE: …` is a topic, and removing it made Ask unable to find the card. His two inputs and the Ask lookup are now tests; treating every text as a chat log fails 3 of them.
+- **Repository result:** [PR #51 — drop the chat speaker's name from the MOCK's decision](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/51)
+
+## 2026-12-14 — Claude error messages say whether it was a timeout, a missing key or a used-up quota (module D, CP3)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** From the CP3 plan (module D code PR): when Claude fails, the error must say whether it was a timeout, no working key, or a used-up quota. I asked Claude Code to check how the current Anthropic SDK reports each case and to tell them apart in `llm.py`.
+- **Output:** a `kind` on `llm.DraftError`; `_status_error()` and `_is_quota()` in `decisiontrace/llm.py`; 12 cases in `tests/test_llm.py` plus a Draft-tab test for the quota message; updated failure tables in `docs/PROMPT_CARD.md` and `CLAUDE.md`.
+- **What I retained:** All of it, after `uv run pytest` (172 passed, 4 xfailed). Making `_is_quota()` always false fails 5 tests.
+- **What I changed:** Claude Code found that two spend-limit errors in `anthropic` 2.14 (`ContractSpendLimitReachedError`, `EnforcedSpendLimitReachedError`) are subclasses of `RateLimitError`, so the old code would have told a user with no credit left to "wait a minute"; quota is now checked first. A 400 whose message says "credit balance" also counts as quota; any other 400 does not (tested).
+- **Human decision and reason:** A used-up quota gets its own message saying that retrying will not help, because the course key has a fixed budget and the fix is a person (the key's owner) or the MOCK, not waiting.
+- **Repository result:** [PR #51](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/51)

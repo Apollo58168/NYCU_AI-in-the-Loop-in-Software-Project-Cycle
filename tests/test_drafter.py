@@ -3,6 +3,7 @@ from streamlit.testing.v1 import AppTest
 
 from decisiontrace import store
 from decisiontrace.prompt_suite import is_no_decision
+from decisiontrace.ask import answer
 from decisiontrace.cards import UNKNOWN
 from decisiontrace.drafter import (
     MAX_CHARS,
@@ -10,8 +11,11 @@ from decisiontrace.drafter import (
     NEXT_SENTENCE_REASON,
     NO_DECISION,
     draft_card,
+    drop_speaker,
+    is_chat_log,
     split_sentences,
 )
+from decisiontrace.review import review
 
 ENGLISH = (
     "Alice: the WebSocket demo dropped again on the school VM.\n"
@@ -23,9 +27,10 @@ CHINESE = "我們討論了很久。最後決定改用 SQLite 而不是 MongoDB�
 
 def test_english_discussion():
     card = draft_card(ENGLISH, "bob")
-    assert card.decision == "Bob: We decided to use polling every 10 seconds instead of WebSockets."
-    assert card.reason == "Alice: OK, because WebSockets kept dropping behind the reverse proxy."
-    assert card.verbatim_quote == card.reason
+    # The speaker labels go from decision and reason, but not from the quote (#38).
+    assert card.decision == "We decided to use polling every 10 seconds instead of WebSockets."
+    assert card.reason == "OK, because WebSockets kept dropping behind the reverse proxy."
+    assert card.verbatim_quote == "Alice: OK, because WebSockets kept dropping behind the reverse proxy."
     assert card.alternatives == ["WebSockets"]
     # The reason is the next line, so the reviewer is asked to check it (#35).
     assert card.confidence == "low"
@@ -34,6 +39,76 @@ def test_english_discussion():
     assert card.author == "bob"
     assert card.source == "pasted text"
     assert card.warnings == [NEXT_SENTENCE_REASON]
+
+
+def test_speaker_name_is_not_part_of_the_decision():
+    # #38: the merge-day fresh-clone test drafted "Bob: We decided ..." from
+    # the sidebar's sample discussion.
+    text = (
+        "Alice: the live board froze again behind the school proxy.\n"
+        "Bob: We decided to use polling every 10 seconds instead of WebSockets.\n"
+        "Alice: Good, because WebSockets kept dropping behind the proxy."
+    )
+    card = draft_card(text, "bob")
+    assert card.decision.startswith("We decided")
+    assert card.reason.startswith("Good, because")
+    assert card.verbatim_quote.startswith("Alice: Good, because")
+    assert card.verbatim_quote in text  # check_quote() kept it
+
+
+@pytest.mark.parametrize(
+    "text, decision",
+    [
+        # 周廷威's review of #51: one labelled line is a topic, not a speaker.
+        ("登入方式：決定用 GitHub OAuth，因為大家都有帳號。", "登入方式：決定用 GitHub OAuth，因為大家都有帳號。"),
+        (
+            "SSE: we decided to drop it because the campus proxy buffers the stream.",
+            "SSE: we decided to drop it because the campus proxy buffers the stream.",
+        ),
+    ],
+)
+def test_a_topic_label_on_one_line_stays(text, decision):
+    assert draft_card(text, "alice").decision == decision
+
+
+def test_ask_still_finds_a_card_with_a_topic_label():
+    # The reproduction from the review: the topic word must stay in the decision,
+    # because Ask matches decision, reason and alternatives, not the quote.
+    card = draft_card("登入方式：決定用 GitHub OAuth，因為大家都有帳號。", "alice")
+    review(card, "bob", "approve")
+    assert answer("登入方式為什麼用 GitHub？", [card]).card_ids == [card.id]
+
+
+@pytest.mark.parametrize(
+    "text, expected",
+    [
+        ("Alice: hi\nBob: we decided to use uv.", True),
+        ("小明：先討論\n小華：我們決定改用 uv。", True),
+        ("SSE: we decided to drop it.", False),
+        ("登入方式：決定用 GitHub OAuth。\n大家都同意。", False),
+        ("Agreed: we ship Friday.\nDecided: we'll use uv.", False),  # markers, not speakers
+        ("We decided to use uv. Bob: fine.", False),  # a label mid-line is not a line start
+    ],
+)
+def test_is_chat_log(text, expected):
+    assert is_chat_log(text) is expected
+
+
+@pytest.mark.parametrize(
+    "sentence, expected",
+    [
+        ("Bob: We decided to use uv.", "We decided to use uv."),
+        ("小明：我們決定改用 uv。", "我們決定改用 uv。"),
+        ("Mary Jane: let's use uv.", "let's use uv."),
+        ("Agreed: we ship on Friday.", "Agreed: we ship on Friday."),  # the label is the marker
+        ("Decided: we'll use uv.", "Decided: we'll use uv."),
+        ("Week 3: we decided to use MongoDB.", "Week 3: we decided to use MongoDB."),  # not a name
+        ("We decided to use uv: it is fast.", "We decided to use uv: it is fast."),  # colon mid-sentence
+        ("Our reason is simple: because pip is slow.", "Our reason is simple: because pip is slow."),
+    ],
+)
+def test_drop_speaker(sentence, expected):
+    assert drop_speaker(sentence) == expected
 
 
 def test_chinese_discussion():
