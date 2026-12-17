@@ -256,3 +256,13 @@
 - **What I changed:** Pasting whole PR descriptions gave the same input for decisions that share a source (#8, #36), so each input is the section that holds its decision (DECISIONS.md, 2026-12-17). No card was edited after drafting.
 - **Human decision and reason:** The cards are left exactly as Claude drafted them, because how many of them outside reviewers accept, and how fast, is what criterion 4 measures.
 - **Repository result:** [PR #61 — the 20 review-task cards and protocol §2](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/61)
+
+## 2026-12-17 — Evaluation section: settled questions and further tests
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to fill in the parts of `docs/cp3_report/03_evaluation.md` that do not depend on session data: the settled ground truth and the three questions from #55, the scoring rules, and "What we would test with more time".
+- **Output:** the Ground truth, Scoring and Cards bullets in Method, the status line, and the three paragraphs of "What we would test with more time".
+- **What I retained:** All of it. The questions, the 20 decisions and the scoring rules are copied from `docs/eval/ground_truth.md` in #55. The first build put a continuation paragraph inside the Q3 item; that sentence moved into the Ground truth bullet, and Scoring became its own bullet. Both pages of the built PDF were checked.
+- **What I changed:** Nothing.
+- **Human decision and reason:** Results and "What did not work" stay empty until `eval_stats` runs on the real sessions; no number is written before then.
+- **Repository result:** this PR

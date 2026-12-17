@@ -1,6 +1,6 @@
 # Evaluation
 
-Author: 林彥宇. Status: **draft of 2026-12-14.** The method below is fixed. Results are filled in from the raw data after the sessions of 12/16–12/18.
+Author: 林彥宇. Status: **draft of 2026-12-17.** The method below is fixed. Results are filled in from the raw data after the sessions.
 
 ## The claim we test
 
@@ -14,14 +14,18 @@ Our problem (CP1): in a student team, the reason behind a technical decision liv
 The full protocol is in [`docs/eval/protocol.md`](../eval/protocol.md). In short:
 
 - **Artifact set:** this repository's history up to PR #44.
-- **Ground truth:** two members each listed the decisions in that history independently, and a third settled disagreements. The list and three questions were committed before any card was drafted. Q1 is answered in a PR, Q2 in an issue or review thread, and Q3 was never recorded.
-- **Cards:** drafted by Claude (`claude-opus-5-5`), and reviewed by two outside reviewers, not by us. The two split one batch, so each card is reviewed once. Review time is recorded by the app (#45).
+- **Ground truth:** two members each listed the decisions in that history independently (11 and 41 decisions, #52 and #54), and a third settled them into 20 decisions, 2 of them with no recorded reason ([`docs/eval/ground_truth.md`](../eval/ground_truth.md), #55). The list and the three questions were committed before any card was drafted. None of the three answers is in `DECISIONS.md`:
+  - Q1: Why did the team build DecisionTrace with Streamlit? (answered in PR #8)
+  - Q2: Why was Group 11's finding that "because …" ends up in the Alternatives field (F3) not fixed in the keyword MOCK drafter? (answered in an issue #16 comment)
+  - Q3: Why does the Draft tab cut the pasted text at 8000 characters? (never recorded; the correct answer is "not recorded")
+- **Scoring:** Q1 is correct if it gives either main point of the PR #8 reason, Q2 if it says the MOCK was about to be replaced by Claude, and Q3 only if it says the reason was not recorded; a guessed reason is wrong.
+- **Cards:** one per settled decision (20 cards), drafted by Claude (`claude-opus-5-5`) from the source thread, and reviewed by two outside reviewers, not by us. The two split one batch, so each card is reviewed once. Review time is recorded by the app (#45).
 - **Retrieval task:** students outside the team are assigned by coin flip to a **manual** group (GitHub, limited to the repository as it was at #44, with the session runner watching, because later commits contain the answers) or a **DecisionTrace** group (Ask and Approved cards only). Each question is capped at 6 minutes; a timeout counts as 360 s and as incorrect. Answers are scored against the ground truth by a member who did not run the session.
 - **Analysis:** `uv run python -m decisiontrace.eval_stats docs/eval/sessions.csv --cards docs/eval/review_cards.json`. Every number below comes from this command.
 
 ## Results
 
-**Not collected yet.** The sessions run 12/16–12/18.
+**Not collected yet.**
 
 | | manual | DecisionTrace |
 | --- | --- | --- |
@@ -62,8 +66,6 @@ To be written from the results.
 
 ## What we would test with more time
 
-To be written. Candidates:
-
-- a second team's history, with that team's consent
-- whether a team keeps using the tool for several weeks (preparation time per card)
-- how often reviewers approve a card whose quote does not support its reason
+- **Another team's history.** We tested on our own repository, so its wording is ours. With another team's consent, we would use their history and let them write the ground truth and the questions.
+- **Use over several weeks.** We measured the time to review a card, not the time to paste each thread or whether a team keeps the log up to date. A team using the tool for a few weeks would show the preparation time per card and how many decisions never get one.
+- **Reasons the reviewer misses.** Criterion 5 counts approved cards whose quote does not support the reason, in one batch. Adding cards with a known wrong reason to the batch would show how often reviewers catch them.
