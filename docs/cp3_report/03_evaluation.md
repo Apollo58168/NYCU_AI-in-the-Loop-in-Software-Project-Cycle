@@ -57,6 +57,7 @@ To be written from the results.
 - **Participants:** 6–8, recruited through our contacts in three days. That is too few to rule out individual differences, which is why criterion 3 also requires every DecisionTrace participant to be faster than every manual participant.
 - **Reviewers:** outside reviewers lack a teammate's context.
 - **Review time:** the app times each card as the gap since the previous Approve or Reject; the first card counts from page load, so the page is reloaded when each reviewer sits down (#45).
+- **Manual group without code search:** later commits in our public repository contain the answers, so the manual group could only use the repository as it was at #44, without GitHub code search. A real newcomer could search, so the manual times are an upper bound, which favours DecisionTrace on criterion 3.
 - **Pilot:** there was no separate pilot session.
 
 ## What we would test with more time

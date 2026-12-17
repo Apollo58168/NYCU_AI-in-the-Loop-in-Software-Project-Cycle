@@ -72,4 +72,5 @@ This prints accuracy, median times, the Q3 results and whether criteria 1–4 ar
 - **Artifact set:** our own repository instead of another past project, because there was no time to get consent from another team. Participants could in principle find answers that we wrote in our own style.
 - **Participants:** 6–8 recruited through our own contacts, in 3 days. That is too few to rule out differences between individuals, so CP1 also requires that every DecisionTrace participant is faster than every manual participant.
 - **Reviewers:** outside reviewers lack a teammate's context, so the review task measures whether a card can be checked against its quote, not full team review.
+- **Manual group without code search:** the repository is public and later commits hold the answers, so the manual group uses only the files at `4c5f327` and PRs and issues #1–#44, without GitHub code search. A real newcomer could use code search, so the manual times are an upper bound, and this favours DecisionTrace on criterion 3.
 - **Pilot:** there is no separate pilot session. The first session counts, and any problem goes in `notes`.

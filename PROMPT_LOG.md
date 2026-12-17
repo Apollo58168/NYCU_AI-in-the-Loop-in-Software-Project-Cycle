@@ -212,7 +212,7 @@
 
 - **Tool and model:** Claude Code (Claude Opus 5.5)
 - **Prompt summary:** 蔡尚融 and 周廷威 pointed out that the repository is public, so a manual participant who searches GitHub for "8000 characters" finds the ground truth files from #52 and #54, and after #55 also the questions and answers. I asked Claude Code to change `docs/eval/protocol.md` §3 as the team agreed: the manual group may only use the files at `4c5f327` and PRs and issues #1–#44, with the session runner watching and anything else noted.
-- **Output:** the manual-group bullet in protocol §3, the commit id in §0.1, and the matching sentence in `docs/cp3_report/03_evaluation.md`.
+- **Output:** the manual-group bullet in protocol §3, the commit id in §0.1, and the matching sentence in `docs/cp3_report/03_evaluation.md`. After 蔡尚融's review, a limitation in both files: without code search the manual times are an upper bound, which favours DecisionTrace on criterion 3.
 - **What I retained:** All of it.
 - **What I changed:** Nothing.
 - **Human decision and reason:** The PR and issue lists stay allowed, because searching them is how people really look for a reason, and they show titles, not the answers; GitHub code search is not allowed because it searches `main`. No retrieval session had been run yet (`sessions.csv` is empty), so no result is affected.
