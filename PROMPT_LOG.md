@@ -198,3 +198,13 @@
 - **What I changed:** The first sample discussion said "GitHub Actions"; once approved, it answered "How do users log in with GitHub?" with the CI card. The discussion now shares no topic word with the sample cards, and a test checks that the new card changes no other answer in the table. After 蔡凱旭's review on #49, a card sent back to its author (`needs_author`) gets its own note instead of the "approve or reject it in the Review tab" advice, because `review()` accepts only drafts; `sent_back_ids` was added to `Answer`, and two deliberate breaks (never finding sent-back cards, or listing them as waiting again) each fail 2 tests.
 - **Human decision and reason:** A card that is not approved is named but its reason is not shown, so Ask still answers only from approved cards, and the reader learns where the decision stands.
 - **Repository result:** this PR (module C, CP3)
+
+## 2026-12-15 — CP3 report PDF build (report assembly)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to prepare the report PDF build now instead of on 12/20, from the Markdown sections in `docs/cp3_report/`, in the style of our CP1 report (tectonic, the same fonts and headings). pandoc is not installed, so it converts our plain-Markdown subset itself.
+- **Output:** `decisiontrace/report_build.py` (Markdown subset to LaTeX, then tectonic), `tests/test_report_build.py` (5 tests), `build/` in `.gitignore`, a "Building the PDF" paragraph in `docs/cp3_report/README.md`.
+- **What I retained:** All of it. I built the PDF from the two sections that exist (Evaluation draft, Appendix) and looked at every page: headings, lists, the two tables, links and the Chinese names render; long commands wrap instead of running off the page.
+- **What I changed:** The first version let an HTML line through when it followed a paragraph line; the test for it failed, and the check now runs on every line before converting. After 蔡凱旭's Request changes: a bare URL took a trailing `.` or `)` into the link (a 404 in the PDF); it now stops before `. , ; : )`, with three tests. Deliberate breaks, one at a time: removing the HTML check, the relative-link rewrite or the line breaks in code each fails 1 of 8 tests; the old URL pattern fails 3.
+- **Human decision and reason:** Building on 12/15 instead of 12/20 leaves time to fix conversion problems before the hand-in day, which has no slack.
+- **Repository result:** this PR
