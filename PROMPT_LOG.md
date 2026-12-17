@@ -216,6 +216,15 @@
 - **What I retained:** All of it.
 - **What I changed:** Nothing.
 - **Human decision and reason:** The PR and issue lists stay allowed, because searching them is how people really look for a reason, and they show titles, not the answers; GitHub code search is not allowed because it searches `main`. No retrieval session had been run yet (`sessions.csv` is empty), so no result is affected.
+
+## 2026-12-16 — Settled ground truth and the three questions (CP3 evaluation)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to compare 林彥宇's list (#52) and 蔡尚融's list (#54), check every quote in both against the sources, and draft the settled list for `docs/eval/protocol.md` §0.4 with a proposal for how many decisions to keep and which Q2 to use.
+- **Output:** `docs/eval/ground_truth.md`: 20 settled decisions (S01–S20), how each difference was settled, Q1–Q3 with their correct answers and scoring.
+- **What I retained:** All of it. A script checked every quote in both lists and in the settled list against the PR, issue, review and comment text fetched with `gh api` (#1–#44) and against the files at 4c5f327: G1–G9 and B01–B37 all match.
+- **What I changed:** Nothing in the text. The two choices were mine: 20 decisions rather than 11 or 41, and S12 (issue #16) as Q2 rather than S07.
+- **Human decision and reason:** 20 cards keep each of the two reviewers at about 10, inside the 25-minute review session (protocol §2). For Q2, both S12 and S07 were decided in an issue thread, but S07's answer can be guessed without looking and S12's cannot.
 - **Repository result:** this PR
 
 ## 2026-12-14 — MOCK drops the chat speaker's name from the decision (module D, #38)
