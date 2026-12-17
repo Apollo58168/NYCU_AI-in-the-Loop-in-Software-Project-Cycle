@@ -59,7 +59,7 @@ Cards are stored in `data/cards.json`, which is not committed. Delete that file 
 Two people (or one person playing both) can do the whole loop in about five minutes:
 
 1. In the sidebar, press **Load sample data**. It replaces any saved cards with a small team history: four approved decisions, one rejected card and one draft.
-2. **Ask** tab: ask `Why do we use polling?`. The answer cites the approved card with its quote. Then ask `Did we switch to server-sent events?`: that card was rejected, so the answer is "No approved decision found."
+2. **Ask** tab: ask `Why do we use polling?`. The answer cites the approved card with its quote. Then ask `Did we switch to server-sent events?`: there is no approved answer, and Ask says that a matching card was rejected in review. A question that matches nothing says the decision may never have been recorded.
 3. **Draft** tab: enter your name as the author, open **Sample discussion to paste in the Draft tab** in the sidebar, paste the text, press **Draft card**, then **Save as draft**.
-4. **Review** tab: the second person enters a different name and approves or rejects the card. The author cannot review their own card.
+4. **Review** tab: before reviewing, ask `Why is every pull request tested automatically?` in the **Ask** tab: Ask says the matching card is waiting for review. Then the second person enters a different name in the Review tab and approves or rejects the card. The author cannot review their own card. Once it is approved, the same question is answered from it.
 5. **Approved cards** tab: approved decisions are listed newest first. To start over, tick the confirmation box in the sidebar and press **Reset data**.

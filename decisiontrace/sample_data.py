@@ -10,11 +10,14 @@ from __future__ import annotations
 
 from .cards import Card
 
+# A decision that no sample card holds yet (#39), so the five README steps end
+# with a visibly new card. It shares no topic word with the sample cards, so
+# after it is approved, questions about them still get their own answer.
 SAMPLE_DISCUSSION = (
-    "Alice: The live board keeps freezing behind the school proxy.\n"
-    "Bob: We decided to use polling every 10 seconds instead of WebSockets. "
-    "Because WebSockets kept dropping behind the school reverse proxy.\n"
-    "Carol: OK, and the TA said polling is fine for the demo."
+    "Alice: main broke twice last week, and both times nobody had run the tests.\n"
+    "Bob: We decided that every pull request gets tested automatically instead of "
+    "by hand, because main broke twice last week when nobody ran the tests.\n"
+    "Carol: OK, I will add the workflow file today."
 )
 
 

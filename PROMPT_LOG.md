@@ -188,3 +188,13 @@
 - **What I changed:** The file is named with `shangjung` instead of my Chinese name.
 - **Human decision and reason:** The three questions stay proposals; the final three are chosen after 周廷威 settles the two lists, as the protocol says.
 - **Repository result:** branch `eval/ground-truth-shangjung`, committed before seeing 林彥宇's list; the PR is opened once both lists are committed.
+
+## 2026-12-14 — Ask says why there is no answer; new sample discussion (module C, CP3, #39)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to do my CP3 code PR from our team plan: when no approved card answers, Ask should tell "waiting for review", "rejected" and "never recorded" apart, because P1 and P2 both read "No approved decision found." as "no such decision" (`docs/design_rationale.md`, finding 4); and to fix #39, the sample discussion that repeats the s-poll decision.
+- **Output:** `_not_found()` in `decisiontrace/ask.py`, which reuses the matching rule of `rank()` on drafts and rejected cards and names the matching ones by id and decision only; `waiting_ids` and `rejected_ids` on `Answer`; a new `SAMPLE_DISCUSSION` (every pull request tested automatically); README steps 2 and 4; tests in `tests/test_ask.py` and `tests/test_ask_cases.py`.
+- **What I retained:** All of it, after `uv run pytest` (168 passed, 4 xfailed) and three deliberate breaks: showing the reason of a named card (7 tests fail), not looking up rejected cards (3 fail), and matching drafts without the two-keyword rule (1 fails).
+- **What I changed:** The first sample discussion said "GitHub Actions"; once approved, it answered "How do users log in with GitHub?" with the CI card. The discussion now shares no topic word with the sample cards, and a test checks that the new card changes no other answer in the table. After 蔡凱旭's review on #49, a card sent back to its author (`needs_author`) gets its own note instead of the "approve or reject it in the Review tab" advice, because `review()` accepts only drafts; `sent_back_ids` was added to `Answer`, and two deliberate breaks (never finding sent-back cards, or listing them as waiting again) each fail 2 tests.
+- **Human decision and reason:** A card that is not approved is named but its reason is not shown, so Ask still answers only from approved cards, and the reader learns where the decision stands.
+- **Repository result:** this PR (module C, CP3)

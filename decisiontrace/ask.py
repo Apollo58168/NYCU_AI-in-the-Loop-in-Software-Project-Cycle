@@ -6,7 +6,12 @@ question. English is split into words; Chinese has no spaces, so each run of
 Chinese characters is cut into overlapping two-character pieces (bigrams).
 
 An answer uses up to MAX_SOURCES cards and cites each one by id and verbatim
-quote, so the reader can check every statement against its source.
+quote, so the reader can check every statement against its source. When no
+approved card matches, the answer says why: a matching card is still waiting
+for review, was sent back to its author, or was rejected, or nothing matches
+at all. Those
+cards are named by id and decision only; their reason and quote are never
+shown, because no teammate has accepted them.
 """
 
 from __future__ import annotations
@@ -17,6 +22,22 @@ from dataclasses import dataclass, field
 from .cards import Card
 
 NO_ANSWER = "No approved decision found."
+WAITING_NOTE = (
+    "A matching card is waiting for review, so it is not an answer yet. "
+    "A teammate who did not write it can approve or reject it in the Review tab:"
+)
+SENT_BACK_NOTE = (
+    "A matching card was sent back to its author to add what is missing, so it "
+    "is not an answer yet:"
+)
+REJECTED_NOTE = (
+    "A matching card was rejected in review, so the team did not accept it "
+    "as a decision:"
+)
+NOT_RECORDED_NOTE = (
+    "No card matches this question, approved or not, so this decision or its "
+    "reason may never have been recorded. Check the original discussion or ask the team."
+)
 MAX_SOURCES = 3
 
 # Words that appear in almost every question or card, so matching on them
@@ -41,7 +62,10 @@ _CJK_RUN = re.compile(r"[㐀-䶿一-鿿]+")
 @dataclass
 class Answer:
     text: str
-    card_ids: list[str] = field(default_factory=list)
+    card_ids: list[str] = field(default_factory=list)  # approved cards cited
+    waiting_ids: list[str] = field(default_factory=list)  # matching drafts, not reviewed yet
+    sent_back_ids: list[str] = field(default_factory=list)  # matching, sent back to the author
+    rejected_ids: list[str] = field(default_factory=list)  # matching, rejected
 
 
 def tokens(text: str) -> set[str]:
@@ -59,8 +83,8 @@ def _card_tokens(card: Card) -> set[str]:
     return tokens(" ".join([card.decision, card.reason, *card.alternatives]))
 
 
-def rank(question: str, cards: list[Card]) -> list[Card]:
-    """Approved cards that match the question, best first, at most MAX_SOURCES.
+def _matching(question: str, cards: list[Card], statuses: tuple[str, ...]) -> list[Card]:
+    """Cards with one of `statuses` that match the question, best first, at most MAX_SOURCES.
 
     A card counts as relevant when it shares at least one keyword with a short
     question, or at least two with a question of four or more keywords, so one
@@ -75,7 +99,7 @@ def rank(question: str, cards: list[Card]) -> list[Card]:
     scored = [
         (len(wanted & _card_tokens(card)), card)
         for card in cards
-        if card.status == "approved"
+        if card.status in statuses
     ]
     needed = 1 if len(wanted) <= 3 else 2
     scored = [(score, card) for score, card in scored if score >= needed]
@@ -86,6 +110,11 @@ def rank(question: str, cards: list[Card]) -> list[Card]:
     return [card for score, card in scored if 2 * score >= best_score][:MAX_SOURCES]
 
 
+def rank(question: str, cards: list[Card]) -> list[Card]:
+    """Approved cards that match the question, best first, at most MAX_SOURCES."""
+    return _matching(question, cards, ("approved",))
+
+
 def _cite(card: Card) -> str:
     return (
         f"[{card.id}] {card.decision} (drafted {card.created_at[:10]})\n"
@@ -94,18 +123,47 @@ def _cite(card: Card) -> str:
     )
 
 
+def _named(cards: list[Card]) -> str:
+    return "\n".join(f"- [{card.id}] {card.decision}" for card in cards)
+
+
+def _not_found(question: str, cards: list[Card]) -> Answer:
+    """Say why there is no answer: waiting for review, sent back, rejected, or not recorded.
+
+    Only drafts get the Review tab advice: review() accepts nothing else, so a
+    card sent back to its author has its own note.
+    """
+    waiting = _matching(question, cards, ("draft",))
+    sent_back = _matching(question, cards, ("needs_author",))
+    rejected = _matching(question, cards, ("rejected",))
+    parts = [NO_ANSWER]
+    for note, found in ((WAITING_NOTE, waiting), (SENT_BACK_NOTE, sent_back), (REJECTED_NOTE, rejected)):
+        if found:
+            parts.append(f"{note}\n{_named(found)}")
+    if not (waiting or sent_back or rejected):
+        parts.append(NOT_RECORDED_NOTE)
+    return Answer(
+        "\n\n".join(parts),
+        [],
+        [c.id for c in waiting],
+        [c.id for c in sent_back],
+        [c.id for c in rejected],
+    )
+
+
 def answer(question: str, cards: list[Card]) -> Answer:
     """Answer from the best-matching approved cards, citing each one.
 
-    Raises ValueError for an empty question. Cards that are not approved are
-    never used. If no approved card shares a token with the question, the
-    answer is exactly NO_ANSWER with no card ids. A reason or quote that is
-    "unknown" stays "unknown": nothing is filled in.
+    Raises ValueError for an empty question. Only approved cards are used as
+    an answer. If none matches, the text starts with NO_ANSWER and says why:
+    the matching cards that are waiting for review, were sent back to their
+    author, or were rejected (by id and decision only), or NOT_RECORDED_NOTE when no card matches at all. A reason
+    or quote that is "unknown" stays "unknown": nothing is filled in.
     """
     if not question or not question.strip():
         raise ValueError("Please type a question.")
 
     sources = rank(question, cards)
     if not sources:
-        return Answer(NO_ANSWER, [])
+        return _not_found(question, cards)
     return Answer("\n\n".join(_cite(c) for c in sources), [c.id for c in sources])
