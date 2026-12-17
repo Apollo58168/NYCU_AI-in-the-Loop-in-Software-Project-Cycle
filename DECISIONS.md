@@ -280,15 +280,15 @@ Each incoming steward records the handover on the day it happens, in a short PR.
 - Merged #49 (周廷威's code PR, approved by 蔡凱旭 after his Request changes) at 15:26 and #53 (林彥宇's report PDF build, approved by 蔡凱旭 after his Request changes) at 15:33.
 - Opened #57, the handover to 蔡凱旭, a day late.
 - #55 (settled ground truth): 蔡尚融 requested changes at 08:50 (Q2's answer is not only in the issue thread); 周廷威 fixed it in 8dac362 and 360bfea; approved by 林彥宇 (11:25) and 蔡尚融 (15:41).
-- #56 (manual group sees only the repository at #44): approved by 蔡尚融 at 15:41.
+- #56 (manual group sees only the repository at #44): approved by 蔡尚融 at 15:41; 林彥宇 added his suggestion (manual times are an upper bound without code search) in 907a578.
+- Also merged in this turn, both by 周廷威: #51 (蔡凱旭's code PR, approved by 周廷威 after his Request changes) at 15:49 and #57 (the handover to 蔡凱旭) at 15:50.
+- 蔡尚融 opened his code PR, #59, at 15:54.
 
 **Open PRs at the handover:**
-- #51 (蔡凱旭, code): approved by 周廷威; `main` merged in after #53 (226 passed). 周廷威 merges.
-- #55 (周廷威, settled ground truth): approved; conflicts in `PROMPT_LOG.md`, 周廷威 rebases. Merge before any review-task card is drafted.
-- #56 (林彥宇, protocol §3): approved; conflicts in `PROMPT_LOG.md`, 林彥宇 rebases. Merge before the first retrieval session.
-- #57 (蔡凱旭, handover to 蔡凱旭): waiting for 周廷威. This entry builds on it, so #57 merges first.
-- 蔡尚融's code PR (atomic save, auto-refresh, two people on one network) is not open yet; reviewer 蔡凱旭, merge by 12/18.
-- #55 and #56 add to the end of `PROMPT_LOG.md`, and #57 and this PR to the end of `DECISIONS.md`; keep both sides, in date order.
+- #55 (周廷威, settled ground truth): approved by 林彥宇 and 蔡尚融, rebased. 蔡凱旭 merges it, then drafts the review-task cards.
+- #56 (林彥宇, protocol §3): approved by 蔡尚融, rebased. 蔡凱旭 merges it before the first retrieval session.
+- #59 (蔡尚融, code: atomic save, auto-refresh of Review and Approved cards, two people on one network): reviewer 蔡凱旭, merge by 12/18.
+- #55, #56 and #59 add to the end of `PROMPT_LOG.md`, and #59 and this PR to the end of `DECISIONS.md`; whichever merges first, the others keep both sides, in date order.
 
-**This turn (蔡尚融, 12/18–12/19):** merge whatever of #51, #55, #56 and #57 is still open; open the code PR and merge it after 蔡凱旭 approves; code freeze at 12/18 23:59; on 12/19, after a member who is not steward does the fresh-clone test, tag `cp3-demo`.  
+**This turn (蔡尚融, 12/18–12/19):** merge whatever of #55 and #56 is still open; merge #59 after 蔡凱旭 approves; code freeze at 12/18 23:59; on 12/19, after a member who is not steward does the fresh-clone test, tag `cp3-demo`.  
 **Next handover:** 蔡尚融 → 林彥宇 at the end of 12/19, recorded by 林彥宇 on 12/20.
