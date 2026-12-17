@@ -1,0 +1,387 @@
+[
+  {
+    "decision": "Use Python 3.12 with Streamlit, managed with uv, for the project.",
+    "reason": "It is the fastest stack for building a small web review page.",
+    "verbatim_quote": "it is the fastest stack for a small web review page",
+    "alternatives": [
+      "FastAPI + HTML",
+      "Next.js"
+    ],
+    "confidence": "high",
+    "source": "PR #8 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/8)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [
+      "The text states more than one decision; only the first was drafted. Paste one discussion per decision."
+    ],
+    "id": "4e91b2f7",
+    "created_at": "2026-12-17T12:37:06+00:00"
+  },
+  {
+    "decision": "Match questions to cards by keyword overlap (English words, Chinese character bigrams) with a short stop-word list, newer card winning on ties.",
+    "reason": "No AI is needed to find the right card for the walking skeleton, and the result is easy to test and explain.",
+    "verbatim_quote": "Why: no AI is needed to find the right card for the walking skeleton, and the result is easy to test and explain.",
+    "alternatives": [
+      "embeddings",
+      "LLM retrieval"
+    ],
+    "confidence": "high",
+    "source": "PR #9 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/9)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "34d10213",
+    "created_at": "2026-12-17T12:37:10+00:00"
+  },
+  {
+    "decision": "The \"author cannot review own card\" rule is enforced in `decisiontrace/review.py`, not only in the tab.",
+    "reason": "Every later caller, such as `edit_approve` / `needs_author` and the DECISIONS.md export, gets the same rule for free.",
+    "verbatim_quote": "Every later caller (PR 2's `edit_approve` / `needs_author`, the DECISIONS.md export) gets the same rule for free.",
+    "alternatives": [
+      "Checking only in `app/tab_review.py`"
+    ],
+    "confidence": "high",
+    "source": "PR #11 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/11)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "1c34eb61",
+    "created_at": "2026-12-17T12:37:17+00:00"
+  },
+  {
+    "decision": "\"Newest\" is ordered by the card's `created_at` (when it was drafted).",
+    "reason": "Cards do not store a review time until module B's PR 2, so creation time is used until then.",
+    "verbatim_quote": "Why: cards do not store a review time until module B's PR 2; then we can switch to the review time.",
+    "alternatives": [
+      "adding a `reviewed_at` field now"
+    ],
+    "confidence": "high",
+    "source": "PR #12 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/12)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "0c48f7d6",
+    "created_at": "2026-12-17T12:37:22+00:00"
+  },
+  {
+    "decision": "The walking skeleton fakes the AI step with a keyword-rule MOCK drafter labelled \"MOCK draft, not AI\" in every tab.",
+    "reason": "The skeleton is about connecting the pieces, the Claude API key has not been granted yet, and the mock keeps the same draft_card() signature so Claude can be swapped in later.",
+    "verbatim_quote": "the walking skeleton is about the pieces connecting; the Claude API key has not been granted yet, and the drafter keeps the same `draft_card()` signature so module D can swap in Claude in PR 2.",
+    "alternatives": [
+      "Waiting for the API key"
+    ],
+    "confidence": "high",
+    "source": "PR #13 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/13)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "1729da2a",
+    "created_at": "2026-12-17T12:37:26+00:00"
+  },
+  {
+    "decision": "The Claude drafter shows a retryable error on failure instead of falling back to the MOCK; the MOCK runs only when no key is set.",
+    "reason": "A MOCK card shown after a failed Claude call could be mistaken for an AI draft, and #21 asks for a retryable error and no incomplete card.",
+    "verbatim_quote": "a MOCK card shown after a failed Claude call could be mistaken for an AI draft; #21 asks for a retryable error and no incomplete card.",
+    "alternatives": [
+      "Fall back to the MOCK with a warning"
+    ],
+    "confidence": "high",
+    "source": "PR #36 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/36)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "a76c124f",
+    "created_at": "2026-12-17T12:37:34+00:00"
+  },
+  {
+    "decision": "Block approving a draft in which no decision was found, enforced in the service layer (decisiontrace/review.py) as well as the UI.",
+    "reason": "Currently such a draft can be saved and approved, so the error text shows up as a decision in Approved cards.",
+    "verbatim_quote": "The error text then appears as a decision in Approved cards.",
+    "alternatives": [],
+    "confidence": "medium",
+    "source": "Issue #18 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/issues/18)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [
+      "The text states more than one decision; only the first was drafted. Paste one discussion per decision."
+    ],
+    "id": "feb9e276",
+    "created_at": "2026-12-17T12:37:42+00:00"
+  },
+  {
+    "decision": "The prompt test suite checks key words and rules, not exact text, and takes the drafter as a parameter.",
+    "reason": "The Claude drafter words things differently, so exact-text cases would all break when #21 merges.",
+    "verbatim_quote": "Why: the Claude drafter words things differently; exact-text cases would all break when #21 merges.",
+    "alternatives": [
+      "exact-text expectations",
+      "PromptFoo config"
+    ],
+    "confidence": "high",
+    "source": "PR #25 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/25)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "2736dd6b",
+    "created_at": "2026-12-17T12:37:49+00:00"
+  },
+  {
+    "decision": "Ask ignores \"use\" and needs two shared keywords for questions of four or more keywords.",
+    "reason": "Both user-testing participants hit a wrong match on \"use\" and a missed Chinese question.",
+    "verbatim_quote": "Why: both participants hit a wrong match (\"use\") and a missed Chinese question",
+    "alternatives": [
+      "embeddings for matching",
+      "Claude for matching",
+      "keeping the one-third rule"
+    ],
+    "confidence": "high",
+    "source": "PR #32 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/32)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "8ea06b29",
+    "created_at": "2026-12-17T12:37:57+00:00"
+  },
+  {
+    "decision": "Add a Draft tab that drafts decision cards with a keyword-rule MOCK drafter instead of AI.",
+    "reason": "unknown",
+    "verbatim_quote": "Adds module D's Draft tab: paste a discussion, draft a decision card with a keyword-rule **MOCK** drafter (no AI), and save it as a draft for the Review tab.",
+    "alternatives": [],
+    "confidence": "low",
+    "source": "PR #10 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/10)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [
+      "The text states more than one decision; only the first was drafted. Paste one discussion per decision."
+    ],
+    "id": "2b45ddf3",
+    "created_at": "2026-12-17T12:38:05+00:00"
+  },
+  {
+    "decision": "Set up the project with uv and a shared code contract (Card, check_quote, JSON store, one placeholder file per tab).",
+    "reason": "So all four teammates can clone, run, and build their own tab in tonight's walking-skeleton session.",
+    "verbatim_quote": "Sets up the uv project and the shared code contract (`Card`, `check_quote`, JSON store, one placeholder file per tab) so all four of us can clone, run, and build our own tab in tonight's walking-skeleton session.",
+    "alternatives": [],
+    "confidence": "medium",
+    "source": "PR #8 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/8)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "f297fb76",
+    "created_at": "2026-12-17T12:38:09+00:00"
+  },
+  {
+    "decision": "Only take a reason from the decision's own sentence, warn when there are several decisions, and add both examples as tests (F1, issue #17).",
+    "reason": "unknown",
+    "verbatim_quote": "Only take a reason from the decision's own sentence; warn on several decisions; add both examples as tests",
+    "alternatives": [],
+    "confidence": "low",
+    "source": "Issue #16 comment 7135729421 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/issues/16#issuecomment-7135729421)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [
+      "The text states more than one decision; only the first was drafted. Paste one discussion per decision."
+    ],
+    "id": "b66814ed",
+    "created_at": "2026-12-17T12:38:13+00:00"
+  },
+  {
+    "decision": "pytest runs only the MOCK drafter; the Claude drafter is run with the CLI and its results are saved under docs/prompt_suite_results/.",
+    "reason": "Running Claude needs an API key, costs money, and can answer differently on each run, so it should not decide whether CI is green.",
+    "verbatim_quote": "because it needs an API key, costs money, and can answer differently on each run, so it should not decide whether CI is green",
+    "alternatives": [
+      "Claude in pytest"
+    ],
+    "confidence": "high",
+    "source": "PR #25 comment 7142086497 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/25#issuecomment-7142086497)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [
+      "The text states more than one decision; only the first was drafted. Paste one discussion per decision."
+    ],
+    "id": "ec5381fc",
+    "created_at": "2026-12-17T12:38:18+00:00"
+  },
+  {
+    "decision": "Fix the old NO_DECISION card issue in `review()` so it refuses to approve such cards, instead of relying on the README note.",
+    "reason": "A team that keeps its `data/cards.json` would never read the README note.",
+    "verbatim_quote": "I fixed it in `review()` instead of relying on the README note, because a team that keeps its `data/cards.json` would never read that note",
+    "alternatives": [
+      "README note"
+    ],
+    "confidence": "high",
+    "source": "PR #26 comment 7165291641 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/26#issuecomment-7165291641)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "49da552f",
+    "created_at": "2026-12-17T12:38:26+00:00"
+  },
+  {
+    "decision": "Show each cited card's drafted date in both the answer text and the source card caption.",
+    "reason": "So that when an older and a newer card are both cited, the reader can see which one is newer.",
+    "verbatim_quote": "so with an older \"use SQLite\" card and a newer \"switch to PostgreSQL\" card both cited, the reader can see which is newer",
+    "alternatives": [],
+    "confidence": "high",
+    "source": "PR #29 comment 7165797170 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/29#issuecomment-7165797170)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [
+      "The text states more than one decision; only the first was drafted. Paste one discussion per decision."
+    ],
+    "id": "61099cfa",
+    "created_at": "2026-12-17T12:38:33+00:00"
+  },
+  {
+    "decision": "Allow the drafter to take the reason from the next sentence after the decision.",
+    "reason": "T1, T2 and the demo need it.",
+    "verbatim_quote": "I agree with allowing the next sentence, because T1, T2 and the demo need it.",
+    "alternatives": [],
+    "confidence": "medium",
+    "source": "PR #35 review 6059080719 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/35#pullrequestreview-6059080719)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "04bf4100",
+    "created_at": "2026-12-17T12:38:39+00:00"
+  },
+  {
+    "decision": "draft_card() calls Claude when ANTHROPIC_API_KEY is set and keeps the keyword MOCK when it is not.",
+    "reason": "unknown",
+    "verbatim_quote": "`draft_card()` calls Claude when `ANTHROPIC_API_KEY` is set and keeps the keyword MOCK when it is not.",
+    "alternatives": [],
+    "confidence": "low",
+    "source": "PR #36 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/36)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [
+      "The text states more than one decision; only the first was drafted. Paste one discussion per decision."
+    ],
+    "id": "2381e084",
+    "created_at": "2026-12-17T12:38:47+00:00"
+  },
+  {
+    "decision": "The prompt drafts the decision that stands when a later message replaces an earlier one, while still flagging more_decisions.",
+    "reason": "Under the old 'draft the first decision' rule, Claude failed the new reversed-decision test E11 by drafting the outdated MongoDB decision.",
+    "verbatim_quote": "run 5 failed it\n(Claude drafted the outdated MongoDB decision, as the prompt said 'draft\nthe first decision').",
+    "alternatives": [],
+    "confidence": "high",
+    "source": "Commit 5cf54f0 on PR #36 (prompts/draft_card.md) (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/36)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [
+      "The text states more than one decision; only the first was drafted. Paste one discussion per decision."
+    ],
+    "id": "bfb91e52",
+    "created_at": "2026-12-17T12:38:52+00:00"
+  },
+  {
+    "decision": "Switch README step 2 to clone with the HTTPS URL instead of the SSH URL.",
+    "reason": "The SSH URL stops anyone without an SSH key set up for GitHub at the first command, while the HTTPS URL works for anyone.",
+    "verbatim_quote": "found that README step 2 clones with the SSH URL, so anyone without an SSH key set up for GitHub stops at the first command. This switches it to the HTTPS URL, which works for anyone.",
+    "alternatives": [
+      "SSH URL"
+    ],
+    "confidence": "high",
+    "source": "PR #42 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/42)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "27790b8c",
+    "created_at": "2026-12-17T12:38:56+00:00"
+  },
+  {
+    "decision": "The prompt is copied in full into CLAUDE.md rather than only linked.",
+    "reason": "CP2 grades CLAUDE.md as the system prompt.",
+    "verbatim_quote": "the prompt is copied in full rather than only linked, because CP2 grades `CLAUDE.md` as the system prompt; the drift test keeps both identical.",
+    "alternatives": [
+      "Only linking the prompt"
+    ],
+    "confidence": "high",
+    "source": "PR #43 (https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/43)",
+    "author": "蔡凱旭",
+    "drafted_by": "claude-opus-5-5",
+    "status": "draft",
+    "reviewer": null,
+    "reviewed_at": null,
+    "review_seconds": null,
+    "warnings": [],
+    "id": "707249e2",
+    "created_at": "2026-12-17T12:39:00+00:00"
+  }
+]
