@@ -12,3 +12,6 @@ __pycache__/
 # Local app data and secrets
 data/
 .env
+
+# CP3 report PDF build output
+build/

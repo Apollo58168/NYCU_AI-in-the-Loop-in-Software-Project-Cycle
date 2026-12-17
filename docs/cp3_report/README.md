@@ -12,6 +12,8 @@ The report PDF (`Group07_CP3_report.pdf`) is built from these Markdown files. **
 
 The PDF is assembled by 林彥宇 on 12/20. Screenshots go in `docs/cp3_report/img/`.
 
+**Building the PDF:** `uv run python -m decisiontrace.report_build` writes `build/Group07_CP3_report.pdf` from every `0*.md` file here, in file-name order. It needs [tectonic](https://tectonic-typesetting.github.io/) (`brew install tectonic`) and the macOS fonts Helvetica Neue, Menlo and PingFang TC. Without them, `--tex-only` still writes the LaTeX file. A section that uses HTML or a code block stops the build and names the file and line, so check your section with `--tex-only` before opening its PR.
+
 ## What each section must contain (CP3 page, "What to Submit" and the grading table)
 
 - **Technical:**
