@@ -206,3 +206,48 @@ def test_clock_restarts_when_a_new_draft_appears_after_an_empty_list(tmp_path, m
     at.button(key="review_approve_c2").click().run()
     assert not at.exception
     assert [c.review_seconds for c in store.load(path)] == [50, 30]
+
+
+# Two people on one running app: each browser is its own session.
+
+def test_card_reviewed_in_another_browser_meanwhile_keeps_that_review(tmp_path, monkeypatch):
+    # Carol's run loads card c1 as a draft; Bob's approval is saved before her save.
+    path = tmp_path / "cards.json"
+    store.save([_card()], path)
+    monkeypatch.setattr(store, "DEFAULT_PATH", path)
+    real_update = store.update
+
+    def bob_saves_first(card_id, change, p=store.DEFAULT_PATH):
+        bobs = store.load(p)[0]
+        store.upsert(review(bobs, "Bob", "approve", seconds=20), p)
+        return real_update(card_id, change, p)
+
+    at = AppTest.from_file("../app/main.py").run()
+    monkeypatch.setattr(store, "update", bob_saves_first)
+    at.text_input(key="review_reviewer").input("Carol")
+    at.button(key="review_reject_c1").click().run()
+
+    assert not at.exception
+    assert "already approved by Bob" in at.tabs[1].warning[0].value
+    saved = store.load(path)[0]
+    assert (saved.status, saved.reviewer, saved.review_seconds) == ("approved", "Bob", 20)
+    assert "review_reject_c1" not in [b.key for b in at.tabs[1].button]
+
+
+def test_review_error_stays_after_the_list_refreshes(tmp_path, monkeypatch):
+    at, _ = _tab(tmp_path, monkeypatch, "alice")
+    at.run()  # what the 3-second refresh does
+    assert "teammate" in at.tabs[1].error[0].value
+
+
+def test_card_reviewed_in_another_browser_leaves_the_list_on_refresh(tmp_path, monkeypatch):
+    path = tmp_path / "cards.json"
+    store.save([_card()], path)
+    monkeypatch.setattr(store, "DEFAULT_PATH", path)
+    at = AppTest.from_file("../app/main.py").run()
+    assert "review_approve_c1" in [b.key for b in at.tabs[1].button]
+
+    store.update("c1", lambda c: review(c, "Bob", "approve"), path)  # another browser
+    at.run()
+    assert "review_approve_c1" not in [b.key for b in at.tabs[1].button]
+    assert "Use uv" in at.tabs[3].markdown[0].value

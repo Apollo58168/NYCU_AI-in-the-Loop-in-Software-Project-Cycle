@@ -268,6 +268,16 @@
 - **Human decision and reason:** Results stay empty until `eval_stats` runs on the real sessions; no number is written before then.
 - **Repository result:** this PR
 
+## 2026-12-17 — Atomic save, auto-refresh, two people on one network (module A, CP3)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to do my CP3 code PR from our team plan: make saving `data/cards.json` atomic, refresh the Review and Approved cards tabs on their own, and let two people use one running app from two laptops on the same network.
+- **Output:** `decisiontrace/store.py` (temporary file + `os.replace`, one lock around every load-change-save, new `update()` that re-reads the card before changing it); `app/tab_review.py` and `app/tab_cards.py` (the card lists are `st.fragment(run_every=3)`; a review is saved through `store.update()`, and a card reviewed in another browser meanwhile is reported, not overwritten; the last review result stays until the next review, an error under its card); the README section "Two people on one network"; 6 tests in `tests/test_store.py` and 3 in `tests/test_review.py`.
+- **What I retained:** All of it, after `uv run pytest` (210 passed, 4 xfailed) and five deliberate breaks, each caught by a test: no lock (1 test fails, 10 of 10 runs; with the lock it passed 20 of 20), writing the file in place (2 fail), no `chmod` (1 fails), the tab saving its own stale copy as before (1 fails), and clearing the result message on refresh (1 fails). I also ran the app and opened it from two browser sessions through the Network URL: a draft loaded in one appeared in the other's Review tab within 5 s, an approval appeared in the other's Approved cards, a half-typed reviewer name survived the refresh, and an Ask answer stayed on screen.
+- **What I changed:** The first version showed review errors under the card; the 3-second refresh cleared them before they could be read, so the last result is now kept until the next review: an error under its card, a success or "already reviewed" at the top of the list. A first test had two app sessions approve the same card one after the other, but the second session's rerun already drops the reviewed card, so the test now puts the other reviewer's save between loading and saving, which is the case the lock protects.
+- **Human decision and reason:** Only the Review and Approved cards lists refresh. A full-page refresh would clear an Ask answer (shown only after the click) and could interrupt someone typing in the Draft tab.
+- **Repository result:** this PR (module A, CP3)
+
 ## 2026-12-19 — CP3 report, Technical section (蔡凱旭)
 
 - **Tool and model:** Claude Code (Claude Opus 5.5)
