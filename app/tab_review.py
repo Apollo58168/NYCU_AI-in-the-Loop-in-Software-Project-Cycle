@@ -1,8 +1,13 @@
 """Review tab (module B): a teammate approves or rejects each draft card.
 
-Streamlit reruns this file on every click. After a card is saved the page is
-rerun so it leaves the list; the result message is kept in st.session_state
-so it survives that rerun.
+Streamlit reruns this file on every click. After each Approve or Reject the
+page is rerun, so a saved card leaves the list; the result message is kept in
+st.session_state so it survives that rerun.
+
+The card list is a fragment that reruns every REFRESH_SECONDS, so a draft
+saved in another browser appears, and a card another reviewer has reviewed
+leaves the list, without reloading the page. Only this part reruns, so the
+Draft and Ask tabs keep what is typed in them.
 """
 
 import time
@@ -14,15 +19,22 @@ from decisiontrace.drafter import MOCK
 from decisiontrace.review import review
 
 MOCK_LABEL = "MOCK draft, not AI - needs human review"
+REFRESH_SECONDS = 3
 
 
 def render() -> None:
     st.subheader("Review draft cards")
     st.caption("Check each card against its quote. You cannot review a card you wrote.")
+    _cards()
 
-    done = st.session_state.pop("review_done", None)
-    if done:
-        st.success(done)
+
+@st.fragment(run_every=REFRESH_SECONDS)
+def _cards() -> None:
+    # The result of the last review stays until the next one; popping it would
+    # clear it on the next refresh, before the reviewer has read it. An error is
+    # shown under its card while that card is still listed.
+    last = st.session_state.get("review_result")
+    kind, text, last_id = last if last else (None, None, None)
 
     try:
         cards = store.load(store.DEFAULT_PATH)
@@ -31,6 +43,8 @@ def render() -> None:
         return
 
     drafts = [c for c in cards if c.status == "draft"]
+    if kind and not (kind == "error" and last_id in {c.id for c in drafts}):
+        getattr(st, kind)(text)
     if not drafts:
         # Restart the clock when drafts next appear, not from the last review.
         st.session_state.pop("review_clock", None)
@@ -61,6 +75,8 @@ def render() -> None:
                 f"Card {card.id} · written by {card.author} · source: {card.source} · "
                 f"drafted by {card.drafted_by}"
             )
+            if kind == "error" and last_id == card.id:
+                st.error(text)
 
             approve_col, reject_col = st.columns(2)
             action = None
@@ -71,13 +87,21 @@ def render() -> None:
             if action is None:
                 continue
 
+            seconds = time.monotonic() - started
             try:
-                review(card, reviewer, action, seconds=time.monotonic() - started)
-                store.upsert(card, store.DEFAULT_PATH)
+                # Read the card again under the store's lock: another reviewer may have
+                # reviewed it since this list was drawn, and that review must not be lost.
+                card = store.update(
+                    card.id,
+                    lambda saved: _review_saved(saved, reviewer, action, seconds),
+                    store.DEFAULT_PATH,
+                )
+            except AlreadyReviewed as exc:
+                result = ("warning", str(exc))
             except ValueError as exc:
-                st.error(str(exc))
+                result = ("error", str(exc))
             except Exception as exc:  # a failed save must not crash the page
-                st.error(f"Could not save the card: {exc}")
+                result = ("error", f"Could not save the card: {exc}")
             else:
                 message = f"Card {card.id} {card.status} by {card.reviewer}."
                 if card.status == "rejected":
@@ -85,6 +109,20 @@ def render() -> None:
                         " To fix it, the author pastes the corrected discussion in the Draft tab, "
                         "saves a new draft, and asks another teammate to review it."
                     )
-                st.session_state["review_done"] = message
+                result = ("success", message)
                 st.session_state["review_clock"] = time.monotonic()
-                st.rerun()
+            st.session_state["review_result"] = (*result, card.id)
+            st.rerun()
+
+
+class AlreadyReviewed(ValueError):
+    """Another reviewer reviewed the card after this list was drawn."""
+
+
+def _review_saved(card, reviewer: str, action: str, seconds: float) -> None:
+    if card.status != "draft":
+        raise AlreadyReviewed(
+            f"Card {card.id} was already {card.status} by {card.reviewer}; "
+            "it has left the list."
+        )
+    review(card, reviewer, action, seconds=seconds)

@@ -273,3 +273,9 @@ Each incoming steward records the handover on the day it happens, in a short PR.
 
 **This turn (蔡凱旭, 12/17):** merge #51 and #53; merge #55 and #56 once 蔡尚融 approves; review 蔡尚融's code PR on the day it is opened; draft the review-task cards with Claude once #55 is merged.  
 **Next handover:** 蔡凱旭 → 蔡尚融 at the end of 12/17, recorded by 蔡尚融 on 12/18, so his turn still covers the 12/18 code freeze and the 12/19 `cp3-demo` tag.
+
+## 2026-12-17 — Two people share one running app; Review and Approved cards refresh every 3 seconds
+**What:** For two people on one local network, one laptop runs the app and the others open its Network URL; there is still one `data/cards.json`. Saves are atomic (temporary file, then rename), every load-change-save runs under one lock in `decisiontrace/store.py`, and a review re-reads the card first, so a card reviewed in another browser is not overwritten. The Review and Approved cards lists rerun every 3 seconds (`st.fragment(run_every=3)`); the Draft and Ask tabs do not refresh.  
+**Why:** Streamlit serves every browser from one process, one thread per session, so a thread lock is enough. A refresh of the whole page would clear an Ask answer and interrupt typing in the Draft tab.  
+**Alternative rejected:** a database (SQLite) for the cards, a new storage layer and a move of every existing `data/cards.json`, two days before the code freeze; and a file lock, which is only needed if two copies of the app run on one folder (the README says to run one).  
+**Led by:** 蔡尚融
