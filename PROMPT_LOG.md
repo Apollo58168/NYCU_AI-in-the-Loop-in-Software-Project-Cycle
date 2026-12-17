@@ -255,4 +255,4 @@
 - **What I retained:** All of it. The pasted texts were checked to contain each decision's ground-truth quote (or cited passage for S10, S11) and to be all different.
 - **What I changed:** Pasting whole PR descriptions gave the same input for decisions that share a source (#8, #36), so each input is the section that holds its decision (DECISIONS.md, 2026-12-17). No card was edited after drafting.
 - **Human decision and reason:** The cards are left exactly as Claude drafted them, because how many of them outside reviewers accept, and how fast, is what criterion 4 measures.
-- **Repository result:** PR link added after the PR is opened.
+- **Repository result:** [PR #61 — the 20 review-task cards and protocol §2](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/61)
