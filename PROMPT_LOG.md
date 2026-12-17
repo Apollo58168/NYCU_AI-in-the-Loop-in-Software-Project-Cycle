@@ -224,7 +224,7 @@
 - **Output:** `docs/eval/ground_truth.md`: 20 settled decisions (S01–S20), how each difference was settled, Q1–Q3 with their correct answers and scoring.
 - **What I retained:** All of it. A script checked every quote in both lists and in the settled list against the PR, issue, review and comment text fetched with `gh api` (#1–#44) and against the files at 4c5f327: G1–G9 and B01–B37 all match.
 - **What I changed:** Nothing in the text. The two choices were mine: 20 decisions rather than 11 or 41, and S12 (issue #16) as Q2 rather than S07.
-- **Human decision and reason:** 20 cards keep each of the two reviewers at about 10, inside the 25-minute review session (protocol §2). For Q2, the answer to S12 is only in the issue thread, while S07's is also in PR #26 and can be guessed without looking.
+- **Human decision and reason:** 20 cards keep each of the two reviewers at about 10, inside the 25-minute review session (protocol §2). For Q2, both S12 and S07 were decided in an issue thread, but S07's answer can be guessed without looking and S12's cannot.
 - **Repository result:** this PR
 
 ## 2026-12-14 — MOCK drops the chat speaker's name from the decision (module D, #38)

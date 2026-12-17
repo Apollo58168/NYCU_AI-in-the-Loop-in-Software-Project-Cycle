@@ -53,10 +53,10 @@ Settled by 周廷威 on 2026-12-16. After this file is merged, the list and the 
 | | Question | Correct answer | Settled row | Where the answer is | In `DECISIONS.md`? |
 | --- | --- | --- | --- | --- | --- |
 | Q1 | Why did the team build DecisionTrace with Streamlit? | It is the fastest stack for a small web review page, and one file per tab lets four people work in parallel without editing the same file. | S01 | PR #8 description | no |
-| Q2 | Why was Group 11's finding that "because …" ends up in the Alternatives field (F3) not fixed in the keyword MOCK drafter? | The keyword MOCK was about to be replaced by the Claude drafter (module D PR 2), so the case went into the prompt test suite instead. | S12 | issue #16 comment | no |
+| Q2 | Why was Group 11's finding that "because …" ends up in the Alternatives field (F3) not fixed in the keyword MOCK drafter? | The keyword MOCK was about to be replaced by the Claude drafter (module D PR 2), so the case went into the prompt test suite instead. | S12 | issue #16 comment (where it was decided); repeated in `docs/prompt_test_suite.md` (T3 row) and `tests/prompt_suite/cases.json` (T3) | no |
 | Q3 | Why does the Draft tab cut the pasted text at 8000 characters? | Not recorded. | S10 | nowhere | no |
 
-Both lists proposed Q1 (G1, B04) and Q3 (G10, N1). For Q2, list A proposed S07 (issue #18) and list B proposed S12 (issue #16). S12 is used: its answer is only in the issue thread. S07's answer is also in PR #26, and it can be guessed without looking.
+Both lists proposed Q1 (G1, B04) and Q3 (G10, N1). For Q2, list A proposed S07 (issue #18) and list B proposed S12 (issue #16). Both were decided in an issue thread, as protocol §0.3 asks. S12 is used because its answer cannot be guessed without looking, while S07's can (an error message must not be shown as a decision).
 
 **Scoring:**
 - Q1 is correct if it gives either main point: setup speed for a small web page, or four people working in parallel.
