@@ -15,8 +15,8 @@ The full protocol is in [`docs/eval/protocol.md`](../eval/protocol.md). In short
 
 - **Artifact set:** this repository's history up to PR #44.
 - **Ground truth:** two members each listed the decisions in that history independently (11 and 41 decisions, #52 and #54), and a third settled them into 20 decisions, 2 of them with no recorded reason ([`docs/eval/ground_truth.md`](../eval/ground_truth.md), #55). The list and the three questions were committed before any card was drafted. None of the three answers is in `DECISIONS.md`:
-  - Q1: Why did the team build DecisionTrace with Streamlit? (answered in PR #8)
-  - Q2: Why was Group 11's finding that "because …" ends up in the Alternatives field (F3) not fixed in the keyword MOCK drafter? (answered in an issue #16 comment)
+  - Q1: Why did the team build DecisionTrace with Streamlit? (answered in the PR #8 description, and repeated in a PR #9 comment)
+  - Q2: Why was Group 11's finding that "because …" ends up in the Alternatives field (F3) not fixed in the keyword MOCK drafter? (decided in an issue #16 comment; at 4c5f327 the reason is also in `docs/prompt_test_suite.md` and `tests/prompt_suite/cases.json`, so the manual group can find it without opening the issue)
   - Q3: Why does the Draft tab cut the pasted text at 8000 characters? (never recorded; the correct answer is "not recorded")
 - **Scoring:** Q1 is correct if it gives either main point of the PR #8 reason, Q2 if it says the MOCK was about to be replaced by Claude, and Q3 only if it says the reason was not recorded; a guessed reason is wrong.
 - **Cards:** one per settled decision (20 cards), drafted by Claude (`claude-opus-5-5`) from the source thread, and reviewed by two outside reviewers, not by us. The two split one batch, so each card is reviewed once. Review time is recorded by the app (#45).
