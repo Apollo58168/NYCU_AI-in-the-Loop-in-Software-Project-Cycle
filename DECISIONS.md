@@ -1,6 +1,6 @@
 # Decisions Log
 
-**Current code steward:** 周廷威 ([**gainsborouo**](https://github.com/gainsborouo), @gainsborouo), from 2026-12-15 (see the entry *2026-12-14 — Steward handover: 林彥宇 → 周廷威* below).
+**Current code steward:** 蔡凱旭 ([**chrisouo**](https://github.com/chrisouo), @chrisouo), from 2026-12-17 (see the entry *2026-12-17 — Steward handover: 周廷威 → 蔡凱旭* below).
 
 ## 2026-09-21 — Initial code steward
 **What:** [**Apollo**](https://github.com/Apollo58168) is the initial code steward for the team.  
@@ -237,6 +237,26 @@ Each incoming steward records the handover on the day it happens, in a short PR.
 
 **This turn (周廷威, 12/15):** review and merge #45 and #46; review 蔡凱旭's code PR when it is opened; settle any disagreement between the two ground-truth lists (林彥宇, 蔡尚融, due 12/15 noon).  
 **Next handover:** 周廷威 → 蔡凱旭 at the end of 12/15, recorded by 蔡凱旭 on 12/16.
+
+## 2026-12-17 — Steward handover: 周廷威 → 蔡凱旭
+**What:** 周廷威 hands the code steward role to 蔡凱旭. The plan above has this handover at the end of 12/15, recorded by 蔡凱旭 on 12/16; **蔡凱旭 did not open this PR on 12/16, so it is recorded a day late, on 12/17**, and his turn is 12/17. Recorded by 蔡凱旭; times are Taiwan time.  
+**Done in 周廷威's turn (12/15–12/16):**
+- Merged #45 (review time, 12/15 03:12) and #46 (changes after CP2 feedback, 12/15 11:20) after Request changes on both and 林彥宇's fixes.
+- Requested changes on #51 (蔡凱旭: one-line topic labels such as `登入方式：` were removed as speakers), then approved it after 29b1f2c.
+- Merged #52 and #54, the two independent ground-truth lists (12/16 22:52), and opened #55 with the settled list.
+- Also merged in this turn: #50 (handover to 周廷威, by 林彥宇, 12/15 09:34), #47 (evaluation protocol, by 蔡尚融 after his approval, 12/15 22:25) and #48 (report layout, by 蔡凱旭 at 林彥宇's request, 12/15 23:15).
+- On 12/17 before this entry, 蔡凱旭 merged #49 (周廷威's code PR, approved by 蔡凱旭 after his Request changes) at 15:26, as 周廷威 asked.
+
+**Open PRs at the handover:**
+- #51 (蔡凱旭, code): approved by 周廷威; `main` merged in after #49 (218 passed, 4 xfailed). Merge in this turn.
+- #53 (林彥宇, report PDF build): approved by 蔡凱旭 and 周廷威; conflicts in `PROMPT_LOG.md` after #49, 林彥宇 rebases. Merge in this turn.
+- #55 (周廷威, settled ground truth): Request changes by 蔡尚融, updated in 8dac362, approved by 林彥宇; waiting for 蔡尚融.
+- #56 (林彥宇, manual group sees only the repository at #44): reviewer 蔡尚融. Must merge before the first retrieval session.
+- 蔡尚融's code PR (atomic save, auto-refresh, two people on one network) is not open yet; reviewer 蔡凱旭, merge by 12/18.
+- #53, #55 and #56 all add to the end of `PROMPT_LOG.md`; keep both sides, in date order.
+
+**This turn (蔡凱旭, 12/17):** merge #51 and #53; merge #55 and #56 once 蔡尚融 approves; review 蔡尚融's code PR on the day it is opened; draft the review-task cards with Claude once #55 is merged.  
+**Next handover:** 蔡凱旭 → 蔡尚融 at the end of 12/17, recorded by 蔡尚融 on 12/18, so his turn still covers the 12/18 code freeze and the 12/19 `cp3-demo` tag.
 
 ## 2026-12-14 — Changes after CP2 feedback
 **What:** Each point of the CP2 feedback, and what we change for Phase 3. Recorded on the day the team plan for CP3 was written, in the PR that makes the first changes.
