@@ -19,7 +19,7 @@ The full protocol is in [`docs/eval/protocol.md`](../eval/protocol.md). In short
   - Q2: Why was Group 11's finding that "because …" ends up in the Alternatives field (F3) not fixed in the keyword MOCK drafter? (decided in an issue #16 comment; at 4c5f327 the reason is also in `docs/prompt_test_suite.md` and `tests/prompt_suite/cases.json`, so the manual group can find it without opening the issue)
   - Q3: Why does the Draft tab cut the pasted text at 8000 characters? (never recorded; the correct answer is "not recorded")
 - **Scoring:** Q1 is correct if it gives either main point of the PR #8 reason, Q2 if it says the MOCK was about to be replaced by Claude, and Q3 only if it says the reason was not recorded; a guessed reason is wrong.
-- **Cards:** one per settled decision (20 cards), drafted by Claude (`claude-opus-5-5`) from the source thread, and reviewed by two outside reviewers, not by us. The two split one batch, so each card is reviewed once. Review time is recorded by the app (#45).
+- **Cards:** one per settled decision (20 cards), drafted by Claude (`claude-opus-5-5`) from the part of its source that holds the decision (a PR or issue section, or the linked comment; every pasted text is in [`docs/eval/draft_inputs.json`](../eval/draft_inputs.json), #61), and reviewed by two outside reviewers, not by us. The two split one batch, so each card is reviewed once. Review time is recorded by the app (#45).
 - **Retrieval task:** students outside the team are assigned by coin flip to a **manual** group (GitHub, limited to the repository as it was at #44, with the session runner watching, because later commits contain the answers) or a **DecisionTrace** group (Ask and Approved cards only). Each question is capped at 6 minutes; a timeout counts as 360 s and as incorrect. Answers are scored against the ground truth by a member who did not run the session.
 - **Analysis:** `uv run python -m decisiontrace.eval_stats docs/eval/sessions.csv --cards docs/eval/review_cards.json`. Every number below comes from this command.
 
@@ -53,7 +53,9 @@ The full protocol is in [`docs/eval/protocol.md`](../eval/protocol.md). In short
 
 ## What did not work
 
-To be written from the results.
+- **Five of the 20 drafts are about another decision from the same input** (#61, before any review): S10 was drafted as "add a Draft tab", S11 as "set up the project with uv", S12 as the fix for Group 11's F1 instead of F3, S16 as "allow the reason from the next sentence" instead of marking it `low`, and S17 as "call Claude when the key is set". Each input holds more than one decision, and the drafter drafts only one. Three of the five (S10, S12, S17) carry the warning that the text states more than one decision; S11 and S16 carry none, so a reviewer gets no hint. S12 is the row behind Q2, so its answer is not in the drafted cards. The cards were not re-drafted, because protocol §2.5 fixes the batch before review.
+
+The rest is written from the results.
 
 ## Limitations
 
@@ -62,6 +64,7 @@ To be written from the results.
 - **Reviewers:** outside reviewers lack a teammate's context.
 - **Review time:** the app times each card as the gap since the previous Approve or Reject; the first card counts from page load, so the page is reloaded when each reviewer sits down (#45).
 - **Manual group without code search:** later commits in our public repository contain the answers, so the manual group could only use the repository as it was at #44, without GitHub code search. A real newcomer could search, so the manual times are an upper bound, which favours DecisionTrace on criterion 3.
+- **Inputs chosen by us:** 蔡凱旭, who knew the ground truth, chose which part of each source to paste (#61). A reviewer sees only the card, not the input, but the choice shaped what Claude saw.
 - **Pilot:** there was no separate pilot session.
 
 ## What we would test with more time
