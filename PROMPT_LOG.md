@@ -257,6 +257,17 @@
 - **Human decision and reason:** The cards are left exactly as Claude drafted them, because how many of them outside reviewers accept, and how fast, is what criterion 4 measures.
 - **Repository result:** [PR #61 — the 20 review-task cards and protocol §2](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/61)
 
+## 2026-12-17 — Evaluation section: settled questions and further tests
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to fill in the parts of `docs/cp3_report/03_evaluation.md` that do not depend on session data: the settled ground truth and the three questions from #55, the scoring rules, and "What we would test with more time".
+- **Output:** the Ground truth, Scoring and Cards bullets in Method, the status line, and the three paragraphs of "What we would test with more time".
+- **What I retained:** All of it. The questions, the 20 decisions and the scoring rules are copied from `docs/eval/ground_truth.md` in #55. The first build put a continuation paragraph inside the Q3 item; that sentence moved into the Ground truth bullet, and Scoring became its own bullet. Both pages of the built PDF were checked.
+- **What I changed:** After 周廷威's review: Q1 and Q2 also name the places where their answers are repeated (a PR #9 comment; `docs/prompt_test_suite.md` and `tests/prompt_suite/cases.json`), as #55 does.
+- **After #61:** the Cards bullet says each card was drafted from the part of its source that holds the decision (`draft_inputs.json`), as 周廷威 suggested; "What did not work" records that five of the 20 drafts are about another decision from the same input, including Q2's row; a limitation says the inputs were chosen by someone who knew the ground truth.
+- **Human decision and reason:** Results stay empty until `eval_stats` runs on the real sessions; no number is written before then.
+- **Repository result:** this PR
+
 ## 2026-12-19 — CP3 report, Technical section (蔡凱旭)
 
 - **Tool and model:** Claude Code (Claude Opus 5.5)
