@@ -324,3 +324,12 @@
 - **What I changed:** The fresh-clone record first said port 8611 was used "because another app was already on 8501"; that was not checked, so it now says the port was chosen to avoid a clash. The record says the main task was driven with `AppTest`, not by a person in a browser.
 - **Human decision and reason:** Run 8 is one run, and the record says so; the fresh-clone test lists what it did not cover (two laptops, Claude on the clone) instead of implying it did.
 - **Repository result:** [PR #67 — prompt suite on cp3-demo, fresh-clone record, README status](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/67)
+
+## 2026-12-20 — Design section (周廷威)
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to draft `docs/cp3_report/02_design.md` from the repository (design_rationale.md, CP1, issue #16, DECISIONS.md, the PRs behind each design choice and the 12/19 results in `03_evaluation.md`), with a link behind every claim and in the style of the Technical and Evaluation sections, and to check it with `report_build --tex-only`.
+- **Output:** `docs/cp3_report/02_design.md`: UX decisions and what shaped them, what the user tests taught us, what changed in Phase 3, what the 12/19 sessions mean for the design, and what we would change next.
+- **What I retained:** All of it, after checking the claims against design_rationale.md, the reviews on #49 and PRs #26, #45, #51 and #59.
+- **What I changed:** The two-people row now says the shared app was tested with two browser sessions, not yet on two laptops, as #67 states in Technical and the README.
+- **Human decision and reason:** The section names the three user-test findings that were not built (editing a draft, a reason on Reject, conflict flags) and says that the review step did not catch the drafting errors on 12/19, instead of listing only what worked.
+- **Repository result:** this PR
