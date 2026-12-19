@@ -1,6 +1,6 @@
 # Decisions Log
 
-**Current code steward:** 蔡尚融 ([**shangjung1012**](https://github.com/shangjung1012), @shangjung1012), from 2026-12-18 (see the entry *2026-12-17 — Steward handover: 蔡凱旭 → 蔡尚融* below).
+**Current code steward:** 林彥宇 ([**Apollo58168**](https://github.com/Apollo58168), @Apollo58168), from 2026-12-20 (see the entry *2026-12-20 — Steward handover: 蔡尚融 → 林彥宇* below).
 
 ## 2026-09-21 — Initial code steward
 **What:** [**Apollo**](https://github.com/Apollo58168) is the initial code steward for the team.  
@@ -331,3 +331,26 @@ Each incoming steward records the handover on the day it happens, in a short PR.
 
 **This turn (林彥宇, 12/20–12/21):** review and merge the report-section PRs; after #67, update the Evaluation's prompt-suite line; take the contributor-graph screenshot on the submission day; build the report PDF; hand in CP3 with the demo video. This is the last steward turn, so there is no next handover.  
 **Led by:** 林彥宇
+
+## 2026-12-20 — Phase 3 design decisions recorded from their PRs
+Recorded by 林彥宇 on 12/20 as steward. Each decision below was made, with its reason and the alternative it rejected, in the PR named; this entry copies them here, where the team said Phase 3 decisions would be found (entry *Changes after CP2 feedback*, B3). The dates are the PR merge dates, Taiwan time.
+
+### Review time counts from the previous review (#45, merged 12/15) — Led by 林彥宇
+**What:** One clock per browser session restarts after each Approve or Reject, so a card's review time is the gap since the previous review; the first card counts from page load, and the evaluation protocol reloads the page when a reviewer sits down.  
+**Why:** A first version started a clock per card when it appeared, but `st.tabs` renders every tab at page load, so card N's time included cards 1 to N−1.  
+**Alternative rejected:** timing reviews with a stopwatch in the sessions (less consistent between the four of us, and not saved with the cards); a per-card "Start review" button (exact, but one more click on every review).
+
+### Ask says why there is no answer, without showing unreviewed reasons (#49, merged 12/17) — Led by 周廷威
+**What:** When no approved card answers, Ask says whether a matching card is waiting for review, was sent back, was rejected, or that no card matches. Cards that are not approved are named by id and decision only, never with their reason or quote.  
+**Why:** Both user-testing participants read "No approved decision found." as "no such decision", although one card was waiting and one was rejected (design rationale, finding 4).  
+**Alternative rejected:** showing the full draft or rejected card, which would turn Ask into an answer from unreviewed cards, the rule R2 cared most about.
+
+### A used-up quota is told apart from a rate limit (#51, merged 12/17) — Led by 蔡凱旭
+**What:** Claude errors are reported as a timeout, no working key, a used-up quota or a rate limit, and the quota check runs before the rate-limit check.  
+**Why:** In `anthropic` 2.14 the two spend-limit errors are subclasses of `RateLimitError`, so a user with no credit left was told to "wait a minute"; retrying cannot help them.  
+**Alternative rejected:** none recorded in #51.
+
+### The manual group sees only the repository as it was at #44 (#56, merged 12/17) — Led by 林彥宇, raised by 蔡尚融 and 周廷威
+**What:** In the retrieval task, the manual group may use only the files at `4c5f327` and PRs and issues #1–#44, without GitHub code search, with the session runner watching.  
+**Why:** The repository is public, and the ground truth and the questions committed later would give the answers away.  
+**Alternative rejected:** giving participants only direct links to #1–#44, which is not how anyone searches a real project.

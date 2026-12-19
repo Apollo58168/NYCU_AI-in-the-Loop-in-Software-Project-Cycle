@@ -359,3 +359,12 @@
 - **What I changed:** Nothing.
 - **Human decision and reason:** The screenshot is dated 2026-12-20 in the text; if the report is handed in on another day, it is taken again.
 - **Repository result:** this PR
+
+## 2026-12-20 — CP3 report: last fixes before hand-in
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked a Claude Code subagent to grade the CP3 submission strictly against the CP3 page, then asked Claude Code to fix what it found in the report and DECISIONS.md.
+- **Output:** Technical: "two people" sentence now says browser sessions, as tested; Design and Evaluation: "draft" status removed; Evaluation 3.4 renamed to include run 8; Team process: 蔡尚融's revision cycle linked as #68 with its times, the report-authors table links #68, the Request changes count says on how many the PR changed afterwards, and two commit ids point at `main`; DECISIONS.md: current steward, and an entry recording four Phase 3 decisions from their PRs (#45, #49, #51, #56), dated as recorded.
+- **What I retained:** All of it. Every number and time was checked against GitHub (`gh pr view`, `git log`).
+- **What I changed:** I did not add a sentence about how the sections were written; each section's PR and this log already say it.
+- **Human decision and reason:** The four DECISIONS.md decisions are recorded on 12/20 with the PR and merge date they were made in, not backdated.
+- **Repository result:** this PR

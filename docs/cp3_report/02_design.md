@@ -1,6 +1,6 @@
 # Design
 
-Author: 周廷威. Status: **draft of 2026-12-20.**
+Author: 周廷威.
 
 The design rests on one rule: an AI draft becomes a team decision only after a teammate who did not write it has checked it against a verbatim quote, and Ask answers only from such cards. It was shaped by the CP1 interviews (R1, R2), Group 11's review ([issue #16](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/issues/16)), two user tests (P1, P2), the CP2 feedback and the 12/19 evaluation sessions. The full rationale is in [`docs/design_rationale.md`](../design_rationale.md); what users see when Claude fails is in the Technical section.
 
