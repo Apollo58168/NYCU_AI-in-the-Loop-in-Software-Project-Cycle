@@ -1,6 +1,6 @@
 # Evaluation
 
-Author: 林彥宇. Status: **draft of 2026-12-19.** Results are from the sessions of 12/19. The final prompt-suite run and the audit (criterion 5) are added when they are done.
+Author: 林彥宇. Status: **draft of 2026-12-19.** Results are from the sessions of 12/19. The final prompt-suite run is added when it is done.
 
 ## The claim we test
 
@@ -52,7 +52,7 @@ M1 found both recorded reasons in PR #8 and the issue #16 thread, and said corre
 | 2. DecisionTrace ≥ 80% correct, not lower than manual | **not met** | DecisionTrace 0 of 2, manual 2 of 2 |
 | 3. Median ≥ 30% lower, and every DecisionTrace participant faster than every manual participant | printed as **met**, but **not evidence** | D1 was faster only because answering "not recorded" takes seconds; both of those answers were wrong |
 | 4. ≥ 60% of AI cards accepted, median ≤ 2 min per card | **not met** | 25% approved; median 4.5 s |
-| 5. No approved card with an unsupported reason | **not decided yet** | the audit of the 5 approved cards (protocol §4) is not done |
+| 5. No approved card with an unsupported reason | **met** | 林彥宇 and 周廷威 each marked all 5 approved cards `ok`, agreeing on 5 of 5 ([`audit.md`](../eval/audit.md)); two of the five (S11, S16) are about another decision than the ground truth names, which this check does not cover |
 
 ## Evidence from before CP3
 

@@ -305,3 +305,12 @@
 - **What I changed:** Nothing.
 - **Human decision and reason:** Criterion 3 is reported as printed by `eval_stats` but marked "not evidence", because D1 was fast only by answering "not recorded"; criterion 5 stays "not decided yet" until the audit is done.
 - **Repository result:** this PR
+
+## 2026-12-19 — Unsupported-reason audit recorded
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to list the 5 approved cards for the audit (protocol §4), and, once 周廷威 and I had each judged them on our own, to write `docs/eval/audit.md` and update criterion 5 in the Evaluation.
+- **Output:** `docs/eval/audit.md` and the criterion 5 row in `docs/cp3_report/03_evaluation.md`.
+- **What I retained:** All of it. The judgments are mine and 周廷威's; Claude Code gave no opinion on the cards before we judged them.
+- **What I changed:** Nothing.
+- **Human decision and reason:** 周廷威's "yes" answers are recorded as `ok`, and the file says so.
+- **Repository result:** this PR
