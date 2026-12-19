@@ -1,0 +1,122 @@
+[
+  {
+    "ground_truth_id": "S01",
+    "card_id": "4e91b2f7",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/8",
+    "pasted_text": "PR #8: feat: project setup and shared Card contract\n\n## Decision (required if a significant choice was made)\nDecision: Python 3.12 + Streamlit, managed with uv; one file per tab (`app/tab_*.py`) behind a shared `Card` contract in `decisiontrace/cards.py`.  \nWhy: it is the fastest stack for a small web review page, and one file per tab lets four people work in parallel without editing the same file.  \nAlternative rejected: FastAPI + HTML or Next.js (more setup before anything runs).  \nLed by: 周廷威"
+  },
+  {
+    "ground_truth_id": "S02",
+    "card_id": "34d10213",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/9",
+    "pasted_text": "PR #9: feat(ask): answer questions from approved cards only\n\n## Decision (required if a significant choice was made)\nDecision: match questions to cards by keyword overlap (English words, Chinese character bigrams), with a short stop-word list; on a tie the newer card wins.\nWhy: no AI is needed to find the right card for the walking skeleton, and the result is easy to test and explain. Without stop words, \"What did we decide?\" matched any card containing \"we\".\nAlternative rejected: embeddings or an LLM for retrieval (needs the API key and is harder to test; revisit in Phase 3 if keyword matching misses too often).\nLed by: 蔡尚融"
+  },
+  {
+    "ground_truth_id": "S03",
+    "card_id": "1c34eb61",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/11",
+    "pasted_text": "PR #11: feat(review): Review tab, approve or reject draft cards\n\n## Decision (required if a significant choice was made)\nDecision: The \"author cannot review own card\" rule is enforced in `decisiontrace/review.py`, not only in the tab.  \nWhy: Every later caller (PR 2's `edit_approve` / `needs_author`, the DECISIONS.md export) gets the same rule for free.  \nAlternative rejected: Checking only in `app/tab_review.py`.  \nLed by: 林彥宇"
+  },
+  {
+    "ground_truth_id": "S04",
+    "card_id": "0c48f7d6",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/12",
+    "pasted_text": "PR #12: feat(cards): Approved cards tab\n\n## Decision (required if a significant choice was made)\nDecision: \"Newest\" is ordered by the card's `created_at` (when it was drafted).  \nWhy: cards do not store a review time until module B's PR 2; then we can switch to the review time.  \nAlternative rejected: adding a `reviewed_at` field now, which would change the shared `Card` contract in the middle of the session.  \nLed by: 周廷威"
+  },
+  {
+    "ground_truth_id": "S05",
+    "card_id": "1729da2a",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/13",
+    "pasted_text": "PR #13: feat: walking skeleton runs end to end\n\n## Decision (required if a significant choice was made)\nDecision: the skeleton fakes the AI step with a keyword-rule MOCK drafter, labelled \"MOCK draft, not AI\" in every tab.  \nWhy: the walking skeleton is about the pieces connecting; the Claude API key has not been granted yet, and the drafter keeps the same `draft_card()` signature so module D can swap in Claude in PR 2.  \nAlternative rejected: waiting for the API key before connecting the pieces.  \nLed by: whole team (walking-skeleton session)"
+  },
+  {
+    "ground_truth_id": "S06",
+    "card_id": "a76c124f",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/36",
+    "pasted_text": "PR #36: feat(draft): Claude drafter behind draft_card, MOCK without a key (#21)\n\n## Decision (only if a significant choice was made; also add it to DECISIONS.md)\nDecision: the Claude drafter shows a retryable error on failure instead of falling back to the MOCK; the MOCK runs only when no key is set.\nWhy: a MOCK card shown after a failed Claude call could be mistaken for an AI draft; #21 asks for a retryable error and no incomplete card.\nAlternative rejected: fall back to the MOCK with a warning (the earlier team plan).\nLed by: 蔡凱旭\n(To be added to DECISIONS.md when this PR is marked ready.)"
+  },
+  {
+    "ground_truth_id": "S07",
+    "card_id": "feb9e276",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/issues/18",
+    "pasted_text": "Issue #18: Review: block approving a draft with no decision found (Group 11 review F2)\n\nReview: block approving a draft with no decision found (Group 11 review F2)\n\nFrom the Group 11 cross-team review (#16), finding 2.\n\n**What they saw:** drafting `今天午餐好吃` gives `No decision found in the text.`, reason/quote `unknown`, confidence `low`, but **Save as draft** is still offered, and Bob could **Approve** it. The error text then appears as a decision in Approved cards.\n\n**Done when:**\n- [ ] The drafter returns a structured \"no decision\" state instead of a card whose decision field holds the error message.\n- [ ] The Draft tab shows \"add the decision sentence and try again\" and does not offer Save for that state.\n- [ ] `decisiontrace/review.py` refuses to approve a card in that state (service layer, not only the UI).\n- [ ] Tests: chit-chat cannot reach Approved cards, through the service and through the app.\n\nOwner: 林彥宇 (module B) · Reviewer: 周廷威 · Due: 2026-11-27"
+  },
+  {
+    "ground_truth_id": "S08",
+    "card_id": "2736dd6b",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/25",
+    "pasted_text": "PR #25: feat(prompt-suite): 15-case prompt test suite for the drafter (module A PR 2)\n\n## Decision (only if a significant choice was made; also add it to DECISIONS.md)\nDecision: the suite checks key words and rules, not exact text, and takes the drafter as a parameter.\nWhy: the Claude drafter words things differently; exact-text cases would all break when #21 merges.\nAlternative rejected: exact-text expectations; a PromptFoo config.\nLed by: 蔡尚融"
+  },
+  {
+    "ground_truth_id": "S09",
+    "card_id": "8ea06b29",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/32",
+    "pasted_text": "PR #32: docs: design rationale with two user-testing sessions\n\n## Decision (only if a significant choice was made; also add it to DECISIONS.md)\nDecision: Ask ignores \"use\" and needs two shared keywords for questions of four or more keywords\nWhy: both participants hit a wrong match (\"use\") and a missed Chinese question\nAlternative rejected: embeddings or Claude for matching; keeping the one-third rule\nLed by: 周廷威"
+  },
+  {
+    "ground_truth_id": "S10",
+    "card_id": "2b45ddf3",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/10",
+    "pasted_text": "PR #10: feat(draft): Draft tab with a MOCK drafter\n\n## What this PR does\nAdds module D's Draft tab: paste a discussion, draft a decision card with a keyword-rule **MOCK** drafter (no AI), and save it as a draft for the Review tab.\n\n- `decisiontrace/drafter.py`: `draft_card(source_text, author, source=\"pasted text\") -> Card`, as in the interface contract. It strips the input and refuses empty text. Text over 8000 characters is cut, with a warning. The text is split on English and Chinese punctuation and line breaks. Decision = the first sentence with a decision marker (\"decided\", \"we will\", \"let's\", \"going with\", \"agreed\", \"決定\", \"改用\", \"就用\"). Reason = the first sentence with a reason marker (\"because\", \"since\", \"so that\", \"因為\", \"由於\"). Quote = the reason sentence, or the decision sentence if there is no reason. Alternatives come from \"instead of\", \"rather than\" and \"而不是\". With no decision marker, the card says \"No decision found in the text.\" and has low confidence. `drafted_by = \"mock\"`, and `check_quote()` always runs last.\n- `app/tab_draft.py`: fields for author and source label and a text area. \"Draft card\" shows the card under a **\"MOCK draft, not AI - needs human review\"** label, with its warnings. \"Save as draft\" stores it with `store.upsert`. Bad input shows `st.error` instead of crashing the page.\n- `tests/test_drafter.py`: 15 tests covering English, Chinese, no reason, no decision, empty input, very long input, sentence splitting, and three `AppTest` tests of the tab (MOCK label + save, empty text, missing author)."
+  },
+  {
+    "ground_truth_id": "S11",
+    "card_id": "f297fb76",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/8",
+    "pasted_text": "PR #8: feat: project setup and shared Card contract\n\n## What this PR does\nSets up the uv project and the shared code contract (`Card`, `check_quote`, JSON store, one placeholder file per tab) so all four of us can clone, run, and build our own tab in tonight's walking-skeleton session."
+  },
+  {
+    "ground_truth_id": "S12",
+    "card_id": "b66814ed",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/issues/16#issuecomment-7135729421",
+    "pasted_text": "Issue #16 comment 7135729421:\n\nThank you, Group 11! Here is what we will do with each finding:\n\n| Finding | What we do | Issue | Owner | Due |\n|---|---|---|---|---|\n| F1 reason from a different sentence | Only take a reason from the decision's own sentence; warn on several decisions; add both examples as tests | #17 | 蔡凱旭 | 11/28 |\n| F2 chit-chat can be approved | Structured \"no decision\" state; the Review service refuses to approve it | #18 | 林彥宇 | 11/27 |\n| F3 `because …` inside Alternatives | **Not doing, because** the keyword regex is replaced by the Claude drafter in module D PR 2. The sentence becomes a prompt test suite case instead (see #17) | — | — | — |\n| F4 + hands-on notes: next step after Reject, author/reviewer switch | Next-step messages after Reject and after Save as draft | #19 | 林彥宇 | 11/27 |\n| F5 README does not say MOCK | \"Current status\" line in README | #20 | 蔡尚融 | 11/26 |\n| B1/B4 no owner or failure handling for the Claude call | Connect Claude in module D PR 2 with timeout / rate-limit / invalid-JSON handling and tests | #21 | 蔡凱旭 | 11/28 |\n\nWe are keeping the service-layer checks and tests you pointed out as the strength."
+  },
+  {
+    "ground_truth_id": "S13",
+    "card_id": "ec5381fc",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/25#issuecomment-7142086497",
+    "pasted_text": "PR #25 comment 7142086497:\n\nThanks both, pushed two commits:\n\n**林彥宇: `is_no_decision` in the drafter test.** Yes, changed in 5492831. `test_markers_inside_other_words_are_not_decisions` now asserts `is_no_decision(card)` instead of `== NO_DECISION`. I trial-merged `main` + this PR + #26 locally: **94 passed, 3 xfailed**. The only conflict is `PROMPT_LOG.md`, because both PRs append an entry at the end, so keep both. That goes in the merge plan. `is_no_decision()` already accepts `UNKNOWN`, so the suite's E3–E6 pass with #26 too. I also fixed the PR body link: it now points at `main`.\n\n**周廷威: Claude in pytest.** No. pytest runs only the MOCK. The Claude drafter is run with the CLI (`--drafter`), and the table is saved under `docs/prompt_suite_results/`, because it needs an API key, costs money, and can answer differently on each run, so it should not decide whether CI is green. `known_failure` is keyed by drafter (`known_failure.mock`), so if we ever add Claude to pytest it gets its own `known_failure.claude` list, and a Claude pass on E1 will not trip the MOCK's xfail. I wrote this down in `docs/prompt_test_suite.md` → \"Next runs\" (eb74e15)."
+  },
+  {
+    "ground_truth_id": "S14",
+    "card_id": "49da552f",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/26#issuecomment-7165291641",
+    "pasted_text": "PR #26 comment 7165291641:\n\n@chrisouo Good catch. I fixed it in `review()` instead of relying on the README note, because a team that keeps its `data/cards.json` would never read that note (a59a811):\n- `review()` now also refuses to approve a card whose decision is the old `NO_DECISION` text. Rejecting it still works.\n- New test: `test_card_saved_before_the_fix_with_the_old_no_decision_text_cannot_be_approved`. With the check removed it fails (1 failed, 66 passed); with it in place: 67 passed.\n\nThe change is 2 lines in `review.py` plus the test, so your approval should still hold, but please glance at a59a811 before merging.\n\n---\n_Drafted with Claude Code; posted by 林彥宇._"
+  },
+  {
+    "ground_truth_id": "S15",
+    "card_id": "61099cfa",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/29#issuecomment-7165797170",
+    "pasted_text": "PR #29 comment 7165797170:\n\n@chrisouo Good catch. Done in d9baeb8: each cited card now shows when it was drafted, in the answer text (\"[s-poll] Use polling … (drafted 2026-10-02)\") and in the source card caption, so with an older \"use SQLite\" card and a newer \"switch to PostgreSQL\" card both cited, the reader can see which is newer. A real \"superseded by\" status (CP1) is still Phase 3. Added a test; breaking the date makes it fail. `uv run pytest` → 82 passed."
+  },
+  {
+    "ground_truth_id": "S16",
+    "card_id": "04bf4100",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/35#pullrequestreview-6059080719",
+    "pasted_text": "PR #35 review 6059080719:\n\nThanks for flagging the rule change. I agree with allowing the next sentence, because T1, T2 and the demo need it. Here is one case it still lets through, checked on `1bbaeb9`:\n\n- `We decided to use PostgreSQL. Lunch was late because the cafe was busy.` gives Reason = the lunch sentence, confidence `medium`, and no warning.\n- `We decided to use PostgreSQL. Bob: I still prefer MongoDB because I know it better.` gives Reason = Bob's objection, confidence `medium`.\n\nThis is E2 with the sentences swapped, so the F1 problem is still there when the unrelated reason comes second. **Question:** could a reason taken from the *next* sentence get confidence `low`, while a reason in the same sentence keeps `medium`? Then the reviewer can see it is a guess. That would change the `medium` assertion in `test_english_discussion`, so tell me if you'd rather not. In that case, could you add the lunch-second sentence as a prompt-suite case with a `known_failure.mock` note? Then the gap stays visible and the Claude run checks it too.\n\nSmaller point, not asking for a change here: `Standup: let's meet Monday. We decided to use uv because it is fast.` drafts \"let's meet Monday\" as the decision. That comes from the old first-marker rule, and your new two-decisions warning now makes it visible.\n\nI'll approve on 11/27, my steward turn, after the rebase on `main`."
+  },
+  {
+    "ground_truth_id": "S17",
+    "card_id": "2381e084",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/36",
+    "pasted_text": "PR #36: feat(draft): Claude drafter behind draft_card, MOCK without a key (#21)\n\n## What and why\nModule D PR 2 (#21): `draft_card()` calls Claude when `ANTHROPIC_API_KEY` is set and keeps the keyword MOCK when it is not. **Run against the real API on 2026-11-26** (course key). Rebased on `main` with #25 and #26, and on #35; ready for review.\n\n- `decisiontrace/llm.py`: one call with the system prompt from `prompts/draft_card.md`, the pasted text inside `<discussion>` tags, and a JSON schema (`output_config.format`). Model from `ANTHROPIC_MODEL`, default `claude-opus-5-5`. The key is read from the environment or a gitignored `.env` and never printed.\n- `decisiontrace/drafter.py`: the MOCK and Claude now share `_to_card()`, so both get the same rules (no decision → \"No decision found\", reason unknown → confidence low) and `check_quote()`.\n- Failures (#21 \"done when\"): timeout, rate limit, invalid JSON (asked once more first), wrong key, other HTTP errors, no network and refusals all raise `DraftError`. The Draft tab shows it with `st.error`, keeps the pasted text, and makes no card, so nothing incomplete can be saved.\n- Labels: \"MOCK draft, not AI\" or \"AI draft by <model>\", both \"needs human review\".\n- `docs/PROMPT_CARD.md`: what the AI does, the prompt rules and why, failure modes and what the user sees. README status line updated.\n\n**Depends on #35 (#17)**, which 蔡尚融 reviews on 11/27; until it merges, the diff also shows #35's three commits. The no-decision card now uses #26's form (`decision = unknown`, `NO_DECISION` in `warnings`) for both drafters, and a test checks that a Claude \"Unknown\" card cannot be approved (52a0d83).\n\n**Fixed after 林彥宇's review (0796ece):**\n- A reason whose quote is not in the text is removed too (`unknown`, warning \"The reason was removed because no quote from the source supports it.\"). Claude writes the reason in its own words, so `check_quote()` alone did not cover it (CP1 hard rule). Test with the exact input from the review.\n- \"Unknown\" in any capitalisation counts as `unknown`, so chit-chat becomes the normal no-decision card that #26 refuses to approve.\n- The timeout message no longer says \"30 seconds\", because the SDK retries once."
+  },
+  {
+    "ground_truth_id": "S18",
+    "card_id": "bfb91e52",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/36",
+    "pasted_text": "Commit 5cf54f0 on PR #36 (prompts/draft_card.md):\n\nfeat(prompt): draft the decision that stands when a later one replaces it\n\nFirst runs of the prompt suite against Claude (claude-opus-5-5):\nrun 4 passed 16/16. The team's case list also asked for a reversed\ndecision, which the suite lacked, so E11 was added; run 5 failed it\n(Claude drafted the outdated MongoDB decision, as the prompt said 'draft\nthe first decision'). The prompt now drafts the decision that stands and\nstill flags more_decisions. Run 6 passed 17/17, and E1, E2, E10, E11\npassed two more runs each. E10 is 林彥宇's input from the #36 review.\nThe MOCK cannot pass E11, so it is a known MOCK failure (strict xfail).\n\nChanged line in the prompt:\n- decision: the first decision the team actually made, in one short sentence in the language of the discussion. If a later message reverses or replaces that decision (for example \"we switched to …\"), the card is about the decision that stands at the end: draft the later one, with its own reason and quote, because an outdated decision presented as current misleads the team. A proposal, a question, an open debate or an objection is not a decision. If the text states no decision, write \"unknown\"."
+  },
+  {
+    "ground_truth_id": "S19",
+    "card_id": "27790b8c",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/42",
+    "pasted_text": "PR #42: docs(readme): clone with the HTTPS URL\n\n## What and why\nThe fresh-clone test on merge day (merge-plan Outcome in DECISIONS.md, #40) found that README step 2 clones with the SSH URL, so anyone without an SSH key set up for GitHub stops at the first command. This switches it to the HTTPS URL, which works for anyone."
+  },
+  {
+    "ground_truth_id": "S20",
+    "card_id": "707249e2",
+    "source": "https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/43",
+    "pasted_text": "PR #43: docs: add CLAUDE.md describing the AI integration (CP2)\n\n## AI assistance\n- Tool and model: Claude Code (Claude Opus 5.5)\n- What it generated: `CLAUDE.md`, `tests/test_claude_md.py`, the README and prompt-card edits, the PROMPT_LOG entry\n- Instruction given: \"Write the CLAUDE.md CP2 asks for, from the CP2 page, the prompt card and the merged code.\"\n- What I changed afterwards, and why: the prompt is copied in full rather than only linked, because CP2 grades `CLAUDE.md` as the system prompt; the drift test keeps both identical."
+  }
+]

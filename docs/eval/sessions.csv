@@ -1,1 +1,2 @@
 session,date,run_by,participant,group,question,seconds,timed_out,answer,correct,scorer,drafter,notes
+draft-cards,2026-12-17,蔡凱旭,,,,,,,,,claude-opus-5-5,"Protocol §0.5: drafted the 20 review-task cards (S01–S20) with the course key in 2.0 minutes, one Draft call per decision; inputs in docs/eval/draft_inputs.json. Not a participant row (no participant), so eval_stats skips it."

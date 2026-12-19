@@ -273,3 +273,9 @@ Each incoming steward records the handover on the day it happens, in a short PR.
 
 **This turn (蔡凱旭, 12/17):** merge #51 and #53; merge #55 and #56 once 蔡尚融 approves; review 蔡尚融's code PR on the day it is opened; draft the review-task cards with Claude once #55 is merged.  
 **Next handover:** 蔡凱旭 → 蔡尚融 at the end of 12/17, recorded by 蔡尚融 on 12/18, so his turn still covers the 12/18 code freeze and the 12/19 `cp3-demo` tag.
+
+## 2026-12-17 — Review-task cards: one pasted excerpt per settled decision
+**What:** For protocol §0.5, 蔡凱旭 drafted one card per settled decision S01–S20 (#55) with Claude (`claude-opus-5-5`, course key), 20 cards in 2.0 minutes. For each decision he pasted the part of its source that holds it: the PR or issue section (between `##` headings) that contains the ground-truth quote or cited passage, with the PR or issue title in front; a comment or review linked as the source is pasted whole; for S18, commit 5cf54f0's message and the prompt line it added. Every pasted text, its source link and the card it produced are in `docs/eval/draft_inputs.json`; the cards are in `docs/eval/drafted_cards.json`. No card was edited or checked by a team member. R1 reviews S01–S10 (to card `2b45ddf3`), R2 S11–S20.  
+**Why:** S01 and S11 both come from #8's description, and S06, S17 and S18 from #36. Pasting the whole description each time would give identical inputs, and Claude drafts only one decision per paste, so two of the 20 decisions would get the same card. The Draft tab also asks for "one discussion about one decision", which is how a team would use it.  
+**Alternative rejected:** pasting each source in full (duplicate cards, see above); writing a short summary of each decision to paste (that would put our own wording, and the answer, into the input).  
+**Led by:** 蔡凱旭

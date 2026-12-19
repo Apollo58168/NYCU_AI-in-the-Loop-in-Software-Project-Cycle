@@ -27,11 +27,12 @@ This is how every CP3 session is run, so that four of us run it the same way. It
 
 The two reviewers **split one batch** of cards: each card is reviewed once, by R1 or by R2, in the same `data/cards.json`. A card that R1 approves or rejects is no longer a draft, so R2 could not review it again.
 
-- Number of cards: _(蔡凱旭 fills this in after step 0.5)_
-- R1 reviews from the top down to and including card id: _(about half)_; R2 reviews the rest.
+- Number of cards: **20**, one per settled decision S01–S20, drafted by Claude (`claude-opus-5-5`) on 2026-12-17 in 2.0 minutes. The cards are in [`drafted_cards.json`](drafted_cards.json); what was pasted for each one, and from where, is in [`draft_inputs.json`](draft_inputs.json).
+- R1 reviews from the top down to and including card id: **`2b45ddf3`** (S10, the 10th card); R2 reviews the rest, starting at `f297fb76` (S11). The Review tab lists drafts in file order, S01 first.
+- Before the first reviewer sits down, copy `docs/eval/drafted_cards.json` to `data/cards.json` (the store is not in git), and do not draft or load sample data in that copy.
 - Allow about 1 minute per card. If a half has more than 15 cards, tell that reviewer the session takes about 40 minutes instead of 25.
 
-1. Start the app from `main`, with #45 merged so that review time is recorded. Use the drafted cards from step 0.5.
+1. Start the app from `main`, with #45 merged so that review time is recorded. Use the drafted cards from step 0.5 (`drafted_cards.json`, copied to `data/cards.json`).
 2. **Reload the browser page when the reviewer sits down** (R1, and again for R2). The review timer (#45) starts at page load. After that, each card's time is the gap since the previous Approve or Reject. The reviewer works **top to bottom, one card at a time**, reading the card and its quote and then approving or rejecting it. R1 stops after the card id above; R2 starts at the card after it, which is then at the top of the list.
 3. Do not help, and do not say whether a card is right.
 4. After R2 has finished (not after each reviewer), copy `data/cards.json` to `docs/eval/review_cards.json`. Review time, reviewer and decision are already in each card, and `eval_stats` reads this one file.

@@ -246,3 +246,13 @@
 - **What I changed:** Claude Code found that two spend-limit errors in `anthropic` 2.14 (`ContractSpendLimitReachedError`, `EnforcedSpendLimitReachedError`) are subclasses of `RateLimitError`, so the old code would have told a user with no credit left to "wait a minute"; quota is now checked first. A 400 whose message says "credit balance" also counts as quota; any other 400 does not (tested).
 - **Human decision and reason:** A used-up quota gets its own message saying that retrying will not help, because the course key has a fixed budget and the fix is a person (the key's owner) or the MOCK, not waiting.
 - **Repository result:** [PR #51](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/51)
+
+## 2026-12-17 — Drafting the 20 review-task cards with Claude (module D, CP3 evaluation)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5) prepared the inputs and ran the drafts; the cards themselves were drafted by our app's Claude drafter (`claude-opus-5-5`, course key).
+- **Prompt summary:** I asked Claude Code to draft one card per settled decision in `docs/eval/ground_truth.md` (#55), pasting each decision's source as protocol §0.5 says, and to fill in protocol §2.
+- **Output:** 20 cards (`docs/eval/drafted_cards.json`), the pasted text and source of each (`docs/eval/draft_inputs.json`), the card count and R1/R2 cut point in `docs/eval/protocol.md` §2, a note row in `docs/eval/sessions.csv` (2.0 minutes), and a DECISIONS.md entry.
+- **What I retained:** All of it. The pasted texts were checked to contain each decision's ground-truth quote (or cited passage for S10, S11) and to be all different.
+- **What I changed:** Pasting whole PR descriptions gave the same input for decisions that share a source (#8, #36), so each input is the section that holds its decision (DECISIONS.md, 2026-12-17). No card was edited after drafting.
+- **Human decision and reason:** The cards are left exactly as Claude drafted them, because how many of them outside reviewers accept, and how fast, is what criterion 4 measures.
+- **Repository result:** [PR #61 — the 20 review-task cards and protocol §2](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/61)
