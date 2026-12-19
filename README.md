@@ -37,12 +37,22 @@ uv installs the right Python version and every dependency into `.venv/` inside t
 
 Cards are stored in `data/cards.json`, which is not committed. Delete that file to start from an empty state.
 
+### Two people on one network
+
+One person starts the app and the others open it from their own laptops, so the author and the reviewer each use their own screen:
+
+1. On one laptop, start the app as in step 3. Streamlit prints a **Network URL**, for example `http://192.168.1.23:8501`.
+2. On the other laptop, on the same Wi-Fi, open that Network URL. On macOS, allow incoming connections for Python if asked. If the page does not load, the Wi-Fi may block devices from reaching each other (campus networks often do); use a phone hotspot instead.
+3. Each person enters their own name in the Draft or Review tab.
+
+Everyone works on the same `data/cards.json`. The Review and Approved cards tabs refresh every 3 seconds, so a draft saved on one laptop appears in the other's Review tab, and an approved card in Approved cards, without reloading the page. Saves are safe when two people click at the same moment: each save replaces the file in one step, and a card reviewed in another browser in the meantime keeps that review. Run only one copy of the app on the data folder. There is no login, so anyone on the network who has the URL can open the app: stop it (Ctrl+C) when you are done.
+
 ## Code layout
 
 | Path | What it is | Module owner |
 | --- | --- | --- |
 | `decisiontrace/cards.py` | `Card` and the verbatim-quote check (`check_quote`) | A |
-| `decisiontrace/store.py` | Load and save cards as JSON | A |
+| `decisiontrace/store.py` | Load and save cards as JSON; atomic saves, safe when two people use one app | A |
 | `app/main.py` | The page and its four tabs | A |
 | `app/tab_draft.py` | Draft tab | D |
 | `app/tab_review.py` | Review tab | B |
