@@ -1,6 +1,6 @@
 # Decisions Log
 
-**Current code steward:** 蔡凱旭 ([**chrisouo**](https://github.com/chrisouo), @chrisouo), from 2026-12-17 (see the entry *2026-12-17 — Steward handover: 周廷威 → 蔡凱旭* below).
+**Current code steward:** 蔡尚融 ([**shangjung1012**](https://github.com/shangjung1012), @shangjung1012), from 2026-12-18 (see the entry *2026-12-17 — Steward handover: 蔡凱旭 → 蔡尚融* below).
 
 ## 2026-09-21 — Initial code steward
 **What:** [**Apollo**](https://github.com/Apollo58168) is the initial code steward for the team.  
@@ -279,3 +279,21 @@ Each incoming steward records the handover on the day it happens, in a short PR.
 **Why:** S01 and S11 both come from #8's description, and S06, S17 and S18 from #36. Pasting the whole description each time would give identical inputs, and Claude drafts only one decision per paste, so two of the 20 decisions would get the same card. The Draft tab also asks for "one discussion about one decision", which is how a team would use it.  
 **Alternative rejected:** pasting each source in full (duplicate cards, see above); writing a short summary of each decision to paste (that would put our own wording, and the answer, into the input).  
 **Led by:** 蔡凱旭
+
+## 2026-12-17 — Steward handover: 蔡凱旭 → 蔡尚融
+**What:** 蔡凱旭 hands the code steward role to 蔡尚融, whose turn is 12/18–12/19. The plan above gives 蔡尚融 12/17–19; since 蔡凱旭's turn moved to 12/17 (entry above), this turn starts on 12/18 and still covers the 12/18 code freeze and the 12/19 `cp3-demo` tag. Recorded by 蔡尚融 on 12/17, the day before his turn, as 周廷威 did on 12/14; times are Taiwan time.  
+**Done in 蔡凱旭's turn (12/17):**
+- Merged #49 (周廷威's code PR, approved by 蔡凱旭 after his Request changes) at 15:26 and #53 (林彥宇's report PDF build, approved by 蔡凱旭 after his Request changes) at 15:33.
+- Opened #57, the handover to 蔡凱旭, a day late.
+- #55 (settled ground truth): 蔡尚融 requested changes at 08:50 (Q2's answer is not only in the issue thread); 周廷威 fixed it in 8dac362 and 360bfea; approved by 林彥宇 (11:25) and 蔡尚融 (15:41).
+- #56 (manual group sees only the repository at #44): approved by 蔡尚融 at 15:41; 林彥宇 added his suggestion (manual times are an upper bound without code search) in 907a578; 蔡凱旭 merged it at 16:00.
+- Also merged in this turn, both by 周廷威: #51 (蔡凱旭's code PR, approved by 周廷威 after his Request changes) at 15:49 and #57 (the handover to 蔡凱旭) at 15:50.
+- 蔡尚融 opened his code PR, #59, at 15:54.
+
+**Open PRs at the handover:**
+- #55 (周廷威, settled ground truth): approved by 林彥宇 and 蔡尚融, rebased. 蔡凱旭 merges it, then drafts the review-task cards.
+- #59 (蔡尚融, code: atomic save, auto-refresh of Review and Approved cards, two people on one network): reviewer 蔡凱旭, who requested changes at 16:10 and withdrew them at 17:19 after reproducing his example (an approved card leaves the list, so it can't be reviewed twice); approved, merge by 12/18.
+- #55 and #59 add to the end of `PROMPT_LOG.md`, and #59 and this PR to the end of `DECISIONS.md`; whichever merges first, the others keep both sides, in date order.
+
+**This turn (蔡尚融, 12/18–12/19):** merge #55 if it is still open; merge #59 and this PR; code freeze at 12/18 23:59; on 12/19, after a member who is not steward does the fresh-clone test, tag `cp3-demo`.  
+**Next handover:** 蔡尚融 → 林彥宇 at the end of 12/19, recorded by 林彥宇 on 12/20.
