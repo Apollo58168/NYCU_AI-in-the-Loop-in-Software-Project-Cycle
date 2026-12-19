@@ -66,7 +66,7 @@ Commits on `main` since CP2 (4c5f327, 11/28), without merge commits: 林彥宇 2
 
 ## In our own words
 
-**林彥宇:** (paragraph pending)
+**林彥宇:** In Phases 1–2 I built the Review tab and the review rules (#11, #26: a card with no decision cannot be approved), made the three AI usage rules checkable from a PR (#22, #23), wrote the CP2 interim evaluation (#28), and was steward three times, including the first turn. In Phase 3 I wrote the CP3 plan on 12/14 and most of the evaluation: the review timer (#45), the protocol and eval_stats (#47), one of the two ground-truth lists (#52), the PDF build (#53), the rule that the manual group sees only the repository at #44 (#56), and the Evaluation section (#60, #64). I ran the review and retrieval sessions and the audit with 周廷威 (#63, #65), and did the fresh-clone test before both tags. What went well: the protocol, the ground truth and the questions were committed before any card was drafted, so when the results came out badly (5 of 20 cards approved, the DecisionTrace participant 0 of 2), we reported them as they were instead of adjusting the method. What I would change: I opened 12 of the 22 Phase 3 PRs and wrote 29 of the 53 commits since CP2, and I recruited participants only in the last days. I would recruit in the first week and hand whole parts of the evaluation to others early, so the sessions would not depend on one person on the last night.
 
 **周廷威:** (paragraph pending)
 
