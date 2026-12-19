@@ -256,3 +256,13 @@
 - **What I changed:** Pasting whole PR descriptions gave the same input for decisions that share a source (#8, #36), so each input is the section that holds its decision (DECISIONS.md, 2026-12-17). No card was edited after drafting.
 - **Human decision and reason:** The cards are left exactly as Claude drafted them, because how many of them outside reviewers accept, and how fast, is what criterion 4 measures.
 - **Repository result:** [PR #61 — the 20 review-task cards and protocol §2](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/61)
+
+## 2026-12-19 — CP3 report, Technical section (蔡凱旭)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to draft `docs/cp3_report/01_technical.md` as the CP3 plan and the CP3 page ask: what we built, the architecture, the key decisions, why one prompt and not prompt + context, a workflow or an agent, what the model and the code decide, and what users see when the AI is wrong, slow or unavailable, with a link behind every claim.
+- **Output:** the section, about 1,700 words, in the report's plain-Markdown subset.
+- **What I retained:** All of it after checking each number against the repository (`uv run pytest` on `main`, run 7 of the prompt suite, the five off-target cards in `draft_inputs.json`) and building it with `report_build --tex-only`.
+- **What I changed:** The first draft said "226 tests"; there are 230 (226 passed, 4 expected failures). A row that put Ask's matching under "decided by a person" was moved to "decided by our code".
+- **Human decision and reason:** The section states plainly that code cannot catch a real quote that supports another decision, with the five cards from our own evaluation as the example, because that is what the review step exists for.
+- **Repository result:** PR link added after the PR is opened.
