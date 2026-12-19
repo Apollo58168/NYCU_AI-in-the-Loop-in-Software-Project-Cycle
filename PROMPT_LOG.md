@@ -323,4 +323,4 @@
 - **What I retained:** All of it. Every number comes from the commands run on 12/20: `uv run pytest` 235 passed, 4 xfailed; run 8 19 of 19; MOCK 15 of 19.
 - **What I changed:** The fresh-clone record first said port 8611 was used "because another app was already on 8501"; that was not checked, so it now says the port was chosen to avoid a clash. The record says the main task was driven with `AppTest`, not by a person in a browser.
 - **Human decision and reason:** Run 8 is one run, and the record says so; the fresh-clone test lists what it did not cover (two laptops, Claude on the clone) instead of implying it did.
-- **Repository result:** PR link added after the PR is opened.
+- **Repository result:** [PR #67 — prompt suite on cp3-demo, fresh-clone record, README status](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/67)
