@@ -350,3 +350,12 @@
 - **What I changed:** Nothing.
 - **Human decision and reason:** 0.7 of the text height leaves room for a two-line caption under the tallest screenshot we have.
 - **Repository result:** this PR
+
+## 2026-12-20 — Report: contributor graph; arrows in bold and italic text
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to take the contributor-graph screenshot, put it in the Team process section and build the final PDF. Checking every page, it found that "→" was missing in 7 places (Helvetica Neue Bold and Italic have no arrow glyph), and fixed the build.
+- **Output:** `docs/cp3_report/img/contributor_graph.jpg` and its paragraph in `04_team_process.md`; `decisiontrace/report_build.py` writes "→" as a math arrow; one test.
+- **What I retained:** All of it. The rebuilt 18-page PDF has no missing character and no overfull box; I looked at every page.
+- **What I changed:** Nothing.
+- **Human decision and reason:** The screenshot is dated 2026-12-20 in the text; if the report is handed in on another day, it is taken again.
+- **Repository result:** this PR
