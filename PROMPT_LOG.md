@@ -332,4 +332,12 @@
 - **What I retained:** All of it, after checking the claims against design_rationale.md, the reviews on #49 and PRs #26, #45, #51 and #59.
 - **What I changed:** The two-people row now says the shared app was tested with two browser sessions, not yet on two laptops, as #67 states in Technical and the README.
 - **Human decision and reason:** The section names the three user-test findings that were not built (editing a draft, a reason on Reject, conflict flags) and says that the review step did not catch the drafting errors on 12/19, instead of listing only what worked.
+
+## 2026-12-20 — CP3 report, Team process section (蔡尚融)
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to draft `docs/cp3_report/04_team_process.md` as the CP3 page asks (how we worked, who did what including who wrote which part of the report, what went well and what did not, three things we would do differently), from the PR history, review states, `DECISIONS.md`, `docs/merge_day.md` and the `cp3-demo` tag, with a link behind every claim.
+- **Output:** the section, about 1,400 words, with places left for each member's paragraph, the Design PR number and the contributor graph.
+- **What I retained:** All of it for now. Claude Code checked its own claims against `gh pr list` (55 merged PRs, 3 without approval, Request changes on 11 of 21 Phase 3 PRs) and `git log 4c5f327..cp3-demo`, and corrected three of them before this commit: "every merged PR was reviewed" (#9–#11 were not approved), the merge-day conflicts, and a sentence saying every member drafted their section with Claude Code, which is not recorded.
+- **What I changed:** Nothing yet; the members' paragraphs are added in this PR when they arrive.
+- **Human decision and reason:** #59 is reported as a review that changed nothing (蔡凱旭 withdrew his Request changes), not as a full revision cycle, because the code did not change between the two reviews.
 - **Repository result:** this PR
