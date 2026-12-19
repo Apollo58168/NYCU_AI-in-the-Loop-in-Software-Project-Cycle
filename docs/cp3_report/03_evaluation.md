@@ -56,7 +56,7 @@ M1 found both recorded reasons in PR #8 and the issue #16 thread, and said corre
 
 ## Evidence from before CP3
 
-- **Prompt test suite:** Claude passed 19 of 19 cases in run 7 (2026-11-26), but only E1, E2, E10 and E11 were repeated. The keyword MOCK passes 15 of 19. The run on the final version is added on 12/19.
+- **Prompt test suite:** Claude passed 19 of 19 cases in run 7 (2026-11-26), but only E1, E2, E10 and E11 were repeated. **On the final version, the `cp3-demo` commit, Claude passed 19 of 19 again** ([run 8](../prompt_suite_results/run8_claude_cp3.md), 2026-12-20, one run); the keyword MOCK passes 15 of 19.
 - **Cross-team review (Group 11, #16) and two user tests (P1, P2, 2026-11-25), all with the MOCK:**
   - Both participants rejected the card whose reason belonged to another decision.
   - Both misread "No approved decision found." as "there is no such decision".
