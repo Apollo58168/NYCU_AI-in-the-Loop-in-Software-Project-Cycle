@@ -40,6 +40,10 @@ def test_image_is_limited_in_width_and_height():
     assert "A tall screenshot." in tex
 
 
+def test_arrow_is_drawn_in_math_so_every_font_has_it():
+    assert r"\ensuremath{\rightarrow}" in convert("**Request changes → approve**", MD)
+
+
 def test_html_is_refused_with_the_line_number():
     with pytest.raises(ValueError, match="03_evaluation.md:2"):
         convert("text\n<details>", MD)

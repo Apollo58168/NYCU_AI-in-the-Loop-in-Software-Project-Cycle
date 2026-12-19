@@ -56,7 +56,9 @@ Group 07: 林彥宇, 周廷威, 蔡凱旭, 蔡尚融\par
 """
 
 _SPECIAL = {"\\": r"\textbackslash{}", "&": r"\&", "%": r"\%", "$": r"\$", "#": r"\#",
-            "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}"}
+            "_": r"\_", "{": r"\{", "}": r"\}", "~": r"\textasciitilde{}", "^": r"\textasciicircum{}",
+            # Helvetica Neue Bold and Italic have no arrow glyph
+            "→": r"\ensuremath{\rightarrow}"}
 
 
 def _escape(text: str) -> str:

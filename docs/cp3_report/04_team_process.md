@@ -76,4 +76,6 @@ Commits on `main` since CP2 (4c5f327, 11/28), without merge commits: 林彥宇 2
 
 ## Contributor graph
 
-(Screenshot of https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/graphs/contributors, taken on the submission day, added by 林彥宇 when he builds the PDF.)
+Taken by 林彥宇 on 2026-12-20 from https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/graphs/contributors (last 3 months). GitHub counts every commit on `main` since the start of the course, without merge commits, so its numbers differ from the Phase 3 counts above.
+
+![GitHub contributor graph, 2026-12-20: gainsborouo (周廷威) 39 commits, Apollo58168 (林彥宇) 31, chrisouo (蔡凱旭) 30, shangjung1012 (蔡尚融) 28.](img/contributor_graph.jpg)
