@@ -1,6 +1,6 @@
 # Evaluation
 
-Author: 林彥宇. Status: **draft of 2026-12-19.** Results are from the sessions of 12/19. The final prompt-suite run is added when it is done.
+Author: 林彥宇. Status: **draft of 2026-12-19.** Results are from the sessions of 12/19. The prompt-suite run on the demo commit (run 8) is under "Evidence from before CP3".
 
 ## The claim we test
 
