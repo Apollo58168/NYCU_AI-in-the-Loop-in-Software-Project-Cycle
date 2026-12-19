@@ -34,6 +34,12 @@ def test_nested_list_and_table():
     assert r"1 & 2 \\" in tex and "{LL}" in tex
 
 
+def test_image_is_limited_in_width_and_height():
+    tex = convert("![A tall screenshot.](img/shot.png)", MD)
+    assert "height=0.7\\textheight,keepaspectratio" in tex
+    assert "A tall screenshot." in tex
+
+
 def test_html_is_refused_with_the_line_number():
     with pytest.raises(ValueError, match="03_evaluation.md:2"):
         convert("text\n<details>", MD)

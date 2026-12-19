@@ -341,3 +341,12 @@
 - **What I changed:** My own paragraph was also drafted by Claude Code from the PR record; I checked it and kept it. After 林彥宇's Request changes on #68: his row now lists #47, #63 and #64 as revision cycles; #62 was removed from 蔡凱旭's row and from "What went well", because the fix (08e5080, 22:17:10) was pushed before the Request changes (22:17:35); the PR counts now cover #1 to #66 (53 of 56 merged PRs approved, Request changes on 11 of 22 in Phase 3). In "What went well", 蔡尚融's Request changes on #63 replaces the #62 example. The other three members' paragraphs were written by them and pasted in as sent; three sentences in 林彥宇's and one in 蔡凱旭's were then reworded by their authors after I pointed out that they did not match the record (one tag, not two; two steward turns in Phases 1–2; the fresh-clone main task was scripted).
 - **Human decision and reason:** #59 is reported as a review that changed nothing (蔡凱旭 withdrew his Request changes), not as a full revision cycle, because the code did not change between the two reviews.
 - **Repository result:** this PR
+
+## 2026-12-20 — Report build: tall screenshots fit on the page
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** Building the full report after #68, the first screenshot in the Technical section ran 79 pt past the bottom of page 5 and its caption moved to page 6. I asked Claude Code to fix the build.
+- **Output:** `decisiontrace/report_build.py` limits an image to 0.7 of the text height as well as 0.9 of the width (aspect ratio kept); one test in `tests/test_report_build.py`.
+- **What I retained:** All of it. The rebuilt PDF has no overfull box, and page 5 shows the screenshot with its caption.
+- **What I changed:** Nothing.
+- **Human decision and reason:** 0.7 of the text height leaves room for a two-line caption under the tallest screenshot we have.
+- **Repository result:** this PR

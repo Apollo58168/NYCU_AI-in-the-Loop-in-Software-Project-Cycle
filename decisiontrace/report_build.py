@@ -150,7 +150,9 @@ def convert(md: str, md_path: Path) -> str:
             out.append(r"\bottomrule\end{tabularx}")
         elif m := re.match(r"!\[([^\]]*)\]\(([^)]+)\)$", line.strip()):
             img = (md_path.parent / m.group(2)).resolve()
-            out.append(r"\begin{center}\includegraphics[width=0.9\linewidth]{" + img.as_posix() + r"}\\"
+            # a tall screenshot must leave room for its caption on the same page
+            out.append(r"\begin{center}\includegraphics[width=0.9\linewidth,height=0.7\textheight,keepaspectratio]{"
+                       + img.as_posix() + r"}\\"
                        + r"\small " + inline(m.group(1), md_path) + r"\end{center}")
             i += 1
         else:
