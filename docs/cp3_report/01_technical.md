@@ -74,6 +74,14 @@ Each failure the code can see has its own message in the Draft tab; for each one
 | An invented quote | `check_quote()` replaces it with "unknown", drops the reason, sets confidence `low` and adds a warning |
 | A real quote that does not support the decision, or the wrong decision from a thread with several | **code cannot detect this.** The card shows its quote, a "more than one decision" warning when Claude reports one, and the reviewer must compare the quote with the decision |
 
+Two of these, captured on `cp3-demo` on 12/20 (a real run in each case, nothing simulated):
+
+![No API key: the keyword MOCK drafts, the card is labelled "MOCK draft, not AI", and a reason from the next sentence gets confidence low and a warning.](img/draft_no_key_mock.png)
+
+![A wrong key: Claude answers HTTP 401, the tab says there is no working key, keeps the pasted text and makes no card.](img/draft_wrong_key.png)
+
+The timeout, rate-limit and quota messages are not shown: they were not triggered against the real API (that would mean waiting out a limit or using up the course key); each is covered by a test with the SDK's own error class.
+
 The last row is not hypothetical. Of the 20 cards Claude drafted for our evaluation, five are about a different decision from the same pasted section than the one the ground truth names (S10, S11, S12, S16, S17), and two of them carry no warning ([`draft_inputs.json`](../eval/draft_inputs.json); Evaluation section, "What did not work"). This is why the review step is not optional, and why the evaluation measures how often reviewers catch such cards.
 
 ## How we test it
