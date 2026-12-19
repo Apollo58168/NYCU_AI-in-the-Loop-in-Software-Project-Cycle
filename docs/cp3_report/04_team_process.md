@@ -72,7 +72,7 @@ Commits on `main` since CP2 (4c5f327, 11/28), without merge commits: 林彥宇 2
 
 **蔡凱旭:** (paragraph pending)
 
-**蔡尚融:** (paragraph pending)
+**蔡尚融:** My two largest pieces of code were the prompt test suite ([#25](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/25)), which scored every run of the drafter since, MOCK and Claude, up to run 8 on the demo commit, and the shared store that lets two people use one running app ([#59](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/59)). Most of my time, though, went into review and stewarding. On #35 I found that the MOCK still took an unrelated reason when it came in the next sentence, which became cases E12 and E13. In Phase 3 I wrote one of the two independent ground-truth lists (#54, 41 decisions) and used Request changes on #47, #55, #63 and #64, each time after recomputing the numbers myself; the fixes are in those PRs. As steward I wrote the merge-day plan before the first merge (#37) and, in my second turn, tagged `cp3-demo`. That turn also holds my biggest mistake: I merged #61 before my own approved #59, so #59 missed the code freeze and needed a recorded exception (DECISIONS.md, 2026-12-19). The lesson I take from both turns is the same one as the CP2 feedback on my walking-skeleton worksheet (#30, filled in from the PR history two days later): a plan or a record only helps if it is kept at the time, so I would now write the merge order and the freeze into the steward's checklist before the turn starts, not decide them on the day.
 
 ## Contributor graph
 
