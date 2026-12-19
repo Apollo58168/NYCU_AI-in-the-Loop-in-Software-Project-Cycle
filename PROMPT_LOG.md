@@ -290,7 +290,7 @@
 
 ## 2026-12-19 — Review and retrieval session records
 - **Tool and model:** Claude Code (Claude Opus 5.5)
-- **Prompt summary:** I asked Claude Code to record the review session (R1, R2) and two retrieval sessions (S01, S02) as they happened, to apply the Scoring rules in `docs/eval/ground_truth.md` to the six answers, and, after 蔡凱旭's Request changes on #63, to record how the evaluation was scaled down.
+- **Prompt summary:** I asked Claude Code to record the review session (R1, R2) and two retrieval sessions (S01, S02) as they happened, to apply the Scoring rules in `docs/eval/ground_truth.md` to the six answers, and, after 蔡尚融's Request changes on #63, to record how the evaluation was scaled down.
 - **Output:** `docs/eval/review_cards.json` (the app's own file, copied unchanged), the note and session rows in `docs/eval/sessions.csv`, the DECISIONS.md entry "The CP3 evaluation runs smaller than protocol §1–§3", a bullet in the protocol's "What we scaled down", and a fix to `tests/test_eval_stats.py`, which assumed the committed sheet was empty.
 - **What I retained:** All of it. Claude Code first proposed six scores with a reason for each; I then scored the six answers myself without its table, and my scores are the same. The recorded scores are mine.
 - **What I changed:** Nothing in the data. The times and answers are as I wrote them down during the sessions.
