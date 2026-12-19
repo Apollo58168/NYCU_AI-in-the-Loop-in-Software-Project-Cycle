@@ -315,3 +315,19 @@ Each incoming steward records the handover on the day it happens, in a short PR.
 **Why:** The cards were merged on 12/19 at 22:09 (#61), the review task ran the same night, and the report is due after the Final Presentation on 12/21; there was no time to recruit and run six retrieval sessions, or to wait for another member to score them.  
 **Alternative rejected:** no retrieval task at all, which would leave the Evaluation without outcome evidence (the CP3 page requires it); and waiting for six participants, which would push the results past the report.  
 **Led by:** 林彥宇
+
+## 2026-12-20 — Steward handover: 蔡尚融 → 林彥宇
+**What:** 蔡尚融 hands the code steward role to 林彥宇 for the last turn, 12/20–12/21, as planned in the 2026-12-14 entry. Recorded by 林彥宇 on 12/20; times are Taiwan time.  
+**Done in 蔡尚融's turn (12/18–12/19):**
+- #61 (蔡凱旭, the 20 review-task cards) was merged by 蔡凱旭 on 12/19 at 22:09.
+- Merged by 蔡尚融 on 12/19: #60 (Evaluation method) at 22:30; #58 (his handover) and #62 (Technical section) at 23:03; #59 (his code PR, after the code freeze, under the recorded exception) at 23:05; #63 (review and retrieval results) at 23:23; #64 (Evaluation results) at 23:30; #65 (audit) at 23:41; and on 12/20, #66 (appendix links `cp3-demo`) at 00:34.
+- Request changes by 蔡尚融 on #63 and #64, each fixed and then approved.
+- `cp3-demo` was tagged on 48dc0b8 on 12/19 at 23:56, after pytest on `main` (235 passed, 4 xfailed) and a fresh-clone test by 林彥宇, who was not steward (HTTPS clone, no API key, `uv sync`, pytest and the five README steps).
+
+**Open PRs at the handover:**
+- #67 (蔡凱旭, prompt suite on `cp3-demo`, fresh-clone record, README status): Request changes by 蔡尚融 (a conflict in `03_evaluation.md` after #66; the Technical section claims two laptops, which nobody has tested).
+- #68 (蔡尚融, Team process section): reviewer 林彥宇; the members' paragraphs and the Design PR number are still to be added.
+- The Design section (周廷威) has no PR yet.
+
+**This turn (林彥宇, 12/20–12/21):** review and merge the report-section PRs; after #67, update the Evaluation's prompt-suite line; take the contributor-graph screenshot on the submission day; build the report PDF; hand in CP3 with the demo video. This is the last steward turn, so there is no next handover.  
+**Led by:** 林彥宇
