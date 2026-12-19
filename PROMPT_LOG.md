@@ -314,3 +314,13 @@
 - **What I changed:** Nothing.
 - **Human decision and reason:** 周廷威's "yes" answers are recorded as `ok`, and the file says so.
 - **Repository result:** this PR
+
+## 2026-12-20 — Prompt suite on the demo commit, fresh-clone record, README status for CP3 (蔡凱旭)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5); the drafter under test was Claude (`claude-opus-5-5`, course key).
+- **Prompt summary:** I asked Claude Code to run the prompt suite with Claude on `cp3-demo`, do the fresh-clone test the CP3 plan gives me (following only the README, in a new folder, without a key), and update the README status line and the report's placeholders with the real numbers.
+- **Output:** `docs/prompt_suite_results/run8_claude_cp3.md` (19 of 19), `docs/fresh_clone_cp3.md`, the README "Current status" line, and updates in `01_technical.md` (test counts, #59's shared app, run 8), `03_evaluation.md` (run 8), `prompt_test_suite.md`, `PROMPT_CARD.md` and `CLAUDE.md`.
+- **What I retained:** All of it. Every number comes from the commands run on 12/20: `uv run pytest` 235 passed, 4 xfailed; run 8 19 of 19; MOCK 15 of 19.
+- **What I changed:** The fresh-clone record first said port 8611 was used "because another app was already on 8501"; that was not checked, so it now says the port was chosen to avoid a clash. The record says the main task was driven with `AppTest`, not by a person in a browser.
+- **Human decision and reason:** Run 8 is one run, and the record says so; the fresh-clone test lists what it did not cover (two laptops, Claude on the clone) instead of implying it did.
+- **Repository result:** [PR #67 — prompt suite on cp3-demo, fresh-clone record, README status](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/67)

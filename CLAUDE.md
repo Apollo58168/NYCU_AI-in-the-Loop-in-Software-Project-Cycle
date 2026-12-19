@@ -52,7 +52,7 @@ The code catches what it can; the reviewer catches the rest.
 - **A reason that does not really support the decision** (a real quote about something else, or the wrong decision in a long thread): code cannot detect this. The reviewer must compare the quote with the decision. This is the main risk our evaluation measures.
 - **No decision in the text:** the card says so, and `review()` refuses to approve it.
 - **Timeout, rate limit, used-up quota, wrong key, invalid JSON, no network, safety refusal:** the Draft tab shows an error that says which one it was, keeps the pasted text, and saves no card. For a used-up quota it says that retrying will not help. Claude is not silently replaced by the MOCK.
-- **Answers vary between runs:** the prompt suite is run against Claude by hand (it costs money); run 7 passed 19 of 19 cases. `pytest` checks only the MOCK.
+- **Answers vary between runs:** the prompt suite is run against Claude by hand (it costs money); run 8, on the CP3 demo commit, passed 19 of 19 cases. `pytest` checks only the MOCK.
 
 ## Working in this repository
 

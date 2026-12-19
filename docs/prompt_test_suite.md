@@ -106,6 +106,8 @@ The MOCK still fails E11 (it has no way to see that "switched to" replaces an ea
 
 **Run 7** ([results](prompt_suite_results/run7_claude_after_rebase.md)), after rebasing on #26 and #35: 19 of 19, including E12 and E13 from #35, which the MOCK fails.
 
+**Run 8, on the demo commit** ([results](prompt_suite_results/run8_claude_cp3.md)), `cp3-demo` (48dc0b8), 2026-12-20: 19 of 19. The prompt did not change after run 7; the drafter code did (#51: speaker labels in chat logs, error kinds).
+
 ## Next runs
 
 - Re-run the Claude suite after any prompt change, and save the table as the next run number.

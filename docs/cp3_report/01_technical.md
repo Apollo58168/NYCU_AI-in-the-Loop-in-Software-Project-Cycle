@@ -1,6 +1,6 @@
 # Technical
 
-Author: 蔡凱旭. Status: **draft of 2026-12-19**; the final prompt-suite run on the demo commit and the screenshots are added on 12/20.
+Author: 蔡凱旭. Describes the demo commit `cp3-demo` (48dc0b8).
 
 DecisionTrace is a Streamlit app that turns a pasted team discussion into a decision card, lets a teammate other than the author approve or reject it, and answers "why did we decide this?" only from approved cards. Claude drafts the card with one prompt; plain code checks everything Claude returns, and a person decides whether the card counts. Without an API key a keyword MOCK drafts instead, so a fresh clone and the tests never need a key.
 
@@ -13,12 +13,12 @@ DecisionTrace is a Streamlit app that turns a pasted team discussion into a deci
 | Ask | asks "why …?" and gets up to three approved cards, each cited by id and quote, or an explanation of why there is no answer | `app/tab_ask.py`, `decisiontrace/ask.py` |
 | Approved cards | the team's decision log: approved cards, newest first | `app/tab_cards.py`, `decisiontrace/listing.py` |
 
-The source is about 1,700 lines of Python in `app/` and `decisiontrace/`, with 230 tests (`uv run pytest` on `main`: 226 passed, and 4 expected failures of the MOCK, see below).
+The source is about 1,800 lines of Python in `app/` and `decisiontrace/`, with 239 tests (`uv run pytest` on `cp3-demo`: 235 passed, and 4 expected failures of the MOCK, see below).
 
 ## How it works
 
 - **One shared contract.** `decisiontrace/cards.py` defines the `Card` every module reads and writes: the drafted fields, `drafted_by` (`mock` or the model name), `status` (`draft`, `approved`, `rejected`, `needs_author`), the reviewer, `reviewed_at` and `review_seconds` ([#45](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/45)), and `warnings`. It also holds `check_quote()`, the verbatim check. The four tabs were built in parallel, one file and one owner each, against this contract ([#8](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/8)).
-- **Storage.** Cards are one JSON file, `data/cards.json`, read and written by `decisiontrace/store.py`. Every tab reloads it on each rerun, so a card saved in Draft appears in Review.
+- **Storage and two people at once.** Cards are one JSON file, `data/cards.json`, read and written by `decisiontrace/store.py`. Two people use the tool together by opening the same running app on one network: one starts it, the other opens its Network URL. This was tested with two browser sessions opening the Network URL ([#59](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/59)), **not yet on two laptops**. Every save writes a temporary file and renames it over the old one, under one lock, so a reader never sees half a file and two saves at the same moment do not drop each other's card; the Review and Approved cards lists refresh every 3 seconds, so a draft saved on one laptop appears on the other's screen ([#59](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/59), merged after the code freeze, see DECISIONS.md 2026-12-19).
 - **Draft.** `draft_card()` cuts the text at 8,000 characters, then asks Claude (`llm.py`) or the MOCK for the card's fields. Both drafters go through the same code that builds the card (`_to_card()`), so they follow the same rules, and `check_quote()` always runs last.
 - **Review.** `review()` refuses an empty reviewer name, a reviewer who is the author, a card that is not a draft, and approving a card with no decision ([#11](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/11), [#26](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/26)).
 - **Ask.** No AI: keyword overlap between the question and each approved card (English words, Chinese character pairs), with a minimum overlap so one stray word does not count ([#29](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/29)). When nothing approved matches, it says whether a matching card is waiting for review, was sent back, was rejected, or was never recorded ([#49](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/49)).
@@ -74,16 +74,24 @@ Each failure the code can see has its own message in the Draft tab; for each one
 | An invented quote | `check_quote()` replaces it with "unknown", drops the reason, sets confidence `low` and adds a warning |
 | A real quote that does not support the decision, or the wrong decision from a thread with several | **code cannot detect this.** The card shows its quote, a "more than one decision" warning when Claude reports one, and the reviewer must compare the quote with the decision |
 
+Two of these, captured on `cp3-demo` on 12/20 (a real run in each case, nothing simulated):
+
+![No API key: the keyword MOCK drafts, the card is labelled "MOCK draft, not AI", and a reason from the next sentence gets confidence low and a warning.](img/draft_no_key_mock.png)
+
+![A wrong key: Claude answers HTTP 401, the tab says there is no working key, keeps the pasted text and makes no card.](img/draft_wrong_key.png)
+
+The timeout, rate-limit and quota messages are not shown: they were not triggered against the real API (that would mean waiting out a limit or using up the course key); each is covered by a test with the SDK's own error class.
+
 The last row is not hypothetical. Of the 20 cards Claude drafted for our evaluation, five are about a different decision from the same pasted section than the one the ground truth names (S10, S11, S12, S16, S17), and two of them carry no warning ([`draft_inputs.json`](../eval/draft_inputs.json); Evaluation section, "What did not work"). This is why the review step is not optional, and why the evaluation measures how often reviewers catch such cards.
 
 ## How we test it
 
-- **Unit and app tests** (`uv run pytest`, no API key needed: `tests/conftest.py` removes it and `tests/test_llm.py` stubs the client): 226 passed and 4 expected failures on `main` at the time of writing. The four are prompt-suite cases the keyword MOCK cannot pass (T3, E11, E12, E13), kept as strict expected failures so they stay visible.
-- **Prompt test suite** ([`docs/prompt_test_suite.md`](../prompt_test_suite.md)): 19 typical and edge cases run through the same `draft_card()`, against the MOCK in every test run and against Claude by hand (it costs money). Claude: run 4 passed 16 of 16; we then added the missing "decision later reversed" case (E11), which failed in run 5 because the prompt said "draft the first decision"; after a prompt fix, run 6 passed 17 of 17 and run 7, after later changes, 19 of 19 ([results](../prompt_suite_results/run7_claude_after_rebase.md)). **The run on the demo commit is not yet done**; it is added here on 12/20.
+- **Unit and app tests** (`uv run pytest`, no API key needed: `tests/conftest.py` removes it and `tests/test_llm.py` stubs the client): 235 passed and 4 expected failures on `cp3-demo`, also on a fresh clone that followed only the README ([record](../fresh_clone_cp3.md)). The four are prompt-suite cases the keyword MOCK cannot pass (T3, E11, E12, E13), kept as strict expected failures so they stay visible.
+- **Prompt test suite** ([`docs/prompt_test_suite.md`](../prompt_test_suite.md)): 19 typical and edge cases run through the same `draft_card()`, against the MOCK in every test run and against Claude by hand (it costs money). Claude: run 4 passed 16 of 16; we then added the missing "decision later reversed" case (E11), which failed in run 5 because the prompt said "draft the first decision"; after a prompt fix, run 6 passed 17 of 17 and run 7, after later changes, 19 of 19. **On the demo commit (run 8, 12/20) Claude passed 19 of 19** ([results](../prompt_suite_results/run8_claude_cp3.md)), and the MOCK 15 of 19. Run 8 is a single run; Claude can answer differently between runs.
 - **Every AI-written PR names a deliberate break of its own code and how many tests failed**, and one input tried by hand in the running app (`AI_GUIDELINES.md` §1).
 
 ## Known limits
 
-- One JSON file and no login: the reviewer's name is typed, not authenticated, so the "author cannot review their own card" rule can be bypassed with another spelling.
+- One JSON file, one running app, and no login: two people share the tool only through the same running app on one network, anyone with its URL can open it, and the reviewer's name is typed, not authenticated, so the "author cannot review their own card" rule can be bypassed with another spelling.
 - Ask is keyword matching: a question worded with synonyms that are not on the card finds nothing.
 - The MOCK is weaker than Claude (15 of 19 prompt-suite cases), but it only runs without a key.
