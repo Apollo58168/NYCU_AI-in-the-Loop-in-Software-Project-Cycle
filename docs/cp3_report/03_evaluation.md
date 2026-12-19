@@ -1,6 +1,6 @@
 # Evaluation
 
-Author: 林彥宇. Status: **draft of 2026-12-20.** Results are from the sessions of 12/19. The final prompt-suite run and the audit (criterion 5) are added when they are done.
+Author: 林彥宇. Status: **draft of 2026-12-19.** Results are from the sessions of 12/19. The final prompt-suite run and the audit (criterion 5) are added when they are done.
 
 ## The claim we test
 
@@ -30,7 +30,7 @@ We ran much less than planned: two reviewers, and **one retrieval participant pe
 **Review task** (`docs/eval/review_cards.json`). Two reviewers from outside the team each reviewed 10 of the 20 Claude-drafted cards:
 
 - 5 of 20 approved (25%): R1 approved 1 of 10, R2 4 of 10.
-- Median review time 4.5 s per card. Each reviewer spent 34–40 s on the first card and 3–7 s on every later one.
+- Median review time 4.5 s per card. R1 spent 34 s and 30 s on the first two cards and 3–7 s on each later one; R2 spent 40 s on the first card and 3–6 s on each later one.
 - Of the 15 drafts about the ground-truth decision, 3 were approved (S06, S19, S20) and 12 rejected, including S01 (Q1's answer).
 - Of the 5 drafts about another decision from the same input (see "What did not work"), 2 were approved: S11 and S16. Neither carried a "more than one decision" warning.
 
@@ -68,13 +68,13 @@ M1 found both recorded reasons in PR #8 and the issue #16 thread, and said corre
 - **Five of the 20 drafts are about another decision from the same input** (#61, before any review): S10 was drafted as "add a Draft tab", S11 as "set up the project with uv", S12 as the fix for Group 11's F1 instead of F3, S16 as "allow the reason from the next sentence" instead of marking it `low`, and S17 as "call Claude when the key is set". Each input holds more than one decision, and the drafter drafts only one. Three of the five (S10, S12, S17) carry the warning that the text states more than one decision; S11 and S16 carry none, so a reviewer gets no hint. S12 is the row behind Q2, so its answer is not in the drafted cards. The cards were not re-drafted, because protocol §2.5 fixes the batch before review.
 
 - **A fast "no" looked like success.** D1 answered every question in under 30 s, and `eval_stats` printed criterion 3 as met. But two of those answers were wrong: the log said "no record" because the cards that held the answers had been rejected or drafted about another decision. An empty answer from DecisionTrace means "not in the approved cards", not "never decided", and in this run the difference decided the result.
-- **The review step filtered the wrong way.** Reviewers rejected 12 of the 15 drafts about the right decision and approved 2 of the 5 about another one. At 3–7 s per card, they probably did not compare each quote with its decision, which is the one check code cannot do (Technical section). The review step is where our design puts the human, and in this run it did not catch the drafting errors.
+- **The review step filtered the wrong way.** Reviewers rejected 12 of the 15 drafts about the right decision and approved 2 of the 5 about another one. At 3–7 s on most cards, they probably did not compare each quote with its decision, which is the one check code cannot do (Technical section). The review step is where our design puts the human, and in this run it did not catch the drafting errors.
 
 ## Limitations
 
 - **Artifact set:** our own repository, not another team's project as CP1 planned.
 - **Participants:** one per group in the retrieval task and two reviewers, all students taking this course who said they had not seen this repository (DECISIONS.md, 2026-12-19). One person per group can show what happened, not whether the tool is faster or more accurate.
-- **Scoring:** by the session runner (林彥宇), not blind and not another member as protocol §3.5 asks.
+- **Scoring:** by the session runner (林彥宇), not blind and not another member as protocol §3.5 asks. Claude Code had proposed the same six scores before he scored them, so his scoring is not an independent check.
 - **Reviewers:** outside reviewers lack a teammate's context.
 - **Review time:** the app times each card as the gap since the previous Approve or Reject; the first card counts from page load, so the page is reloaded when each reviewer sits down (#45).
 - **Manual group without code search:** later commits in our public repository contain the answers, so the manual group could only use the repository as it was at #44, without GitHub code search. A real newcomer could search, so the manual times are an upper bound, which favours DecisionTrace on criterion 3.

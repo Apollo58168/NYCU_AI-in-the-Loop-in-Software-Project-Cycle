@@ -297,7 +297,7 @@
 - **Human decision and reason:** 林彥宇 decided to run one retrieval participant per group and to score the answers himself, for lack of time; both are deviations from the protocol and are written down where the data is.
 - **Repository result:** #63
 
-## 2026-12-20 — Evaluation section: results of the 12/19 sessions
+## 2026-12-19 — Evaluation section: results of the 12/19 sessions
 - **Tool and model:** Claude Code (Claude Opus 5.5)
 - **Prompt summary:** I asked Claude Code to write the Results and "What did not work" of `docs/cp3_report/03_evaluation.md` from the `eval_stats` output on `main` after #63, and to mention that S11 and S16 were approved (蔡尚融's note on #63).
 - **Output:** the Results section (review task, retrieval table, criteria table), two items in "What did not work", and three limitations (participants, scoring, reviewers' instructions); the Method sentence on scoring now says what was actually done.
