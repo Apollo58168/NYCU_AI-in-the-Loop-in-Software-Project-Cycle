@@ -100,8 +100,12 @@ def test_cli_reads_the_csv_and_skips_blank_rows(tmp_path, capsys):
     assert "Criterion 3_faster_and_separated: met" in out
 
 
-def test_cli_runs_on_the_empty_committed_sheet(capsys):
-    main([str(Path(__file__).parent.parent / "docs/eval/sessions.csv")])
+def test_cli_runs_on_an_empty_sheet(tmp_path, capsys):
+    # the committed sheet now holds real sessions, so copy only its header
+    committed = Path(__file__).parent.parent / "docs/eval/sessions.csv"
+    path = tmp_path / "sessions.csv"
+    path.write_text(committed.read_text(encoding="utf-8").splitlines()[0] + "\n", encoding="utf-8")
+    main([str(path)])
     # before any session nothing is "not met", criterion 1 included
     assert "not met" not in capsys.readouterr().out
 
