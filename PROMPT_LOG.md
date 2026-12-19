@@ -267,3 +267,13 @@
 - **After #61:** the Cards bullet says each card was drafted from the part of its source that holds the decision (`draft_inputs.json`), as 周廷威 suggested; "What did not work" records that five of the 20 drafts are about another decision from the same input, including Q2's row; a limitation says the inputs were chosen by someone who knew the ground truth.
 - **Human decision and reason:** Results stay empty until `eval_stats` runs on the real sessions; no number is written before then.
 - **Repository result:** this PR
+
+## 2026-12-19 — CP3 report, Technical section (蔡凱旭)
+
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to draft `docs/cp3_report/01_technical.md` as the CP3 plan and the CP3 page ask: what we built, the architecture, the key decisions, why one prompt and not prompt + context, a workflow or an agent, what the model and the code decide, and what users see when the AI is wrong, slow or unavailable, with a link behind every claim.
+- **Output:** the section, about 1,700 words, in the report's plain-Markdown subset.
+- **What I retained:** All of it after checking each number against the repository (`uv run pytest` on `main`, run 7 of the prompt suite, the five off-target cards in `draft_inputs.json`) and building it with `report_build --tex-only`.
+- **What I changed:** The first draft said "226 tests"; there are 230 (226 passed, 4 expected failures). A row that put Ask's matching under "decided by a person" was moved to "decided by our code". After 林彥宇's Request changes on #62, three sources were corrected: two rows had cited DECISIONS.md, which has no entry for those decisions (only #8, and #36 with issue #21), and the removed-reason check came from #36, not #51. The "two people on one network" limit was dropped while #59 is not merged.
+- **Human decision and reason:** The section states plainly that code cannot catch a real quote that supports another decision, with the five cards from our own evaluation as the example, because that is what the review step exists for.
+- **Repository result:** [PR #62 — Technical section draft](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/62)
