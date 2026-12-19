@@ -27,11 +27,11 @@ The source is about 1,700 lines of Python in `app/` and `decisiontrace/`, with 2
 
 | Decision | Why | Record |
 | --- | --- | --- |
-| Python 3.12 + Streamlit with uv; one file per tab behind the shared `Card` contract | the fastest stack for a small review page, and four people could build in parallel without editing the same file | [#8](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/8), DECISIONS.md 2026-11-23 |
+| Python 3.12 + Streamlit with uv; one file per tab behind the shared `Card` contract | the fastest stack for a small review page, and four people could build in parallel without editing the same file | [#8](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/8) |
 | The walking skeleton drafted with a keyword MOCK behind the real `draft_card()` signature | the pieces could connect before the course API key arrived; Claude later replaced the body without any other module changing | [#13](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/13), [#36](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/36) |
 | The "author cannot review their own card" rule lives in `review.py`, not only in the tab | every caller gets the rule, not just the Review tab | [#11](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/11) |
 | Ask uses keyword matching, not AI | the answer must come only from approved cards, and keyword matching is easy to test and cannot invent an answer | [#9](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/9), [#29](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/29) |
-| When Claude fails, show an error; use the MOCK only when no key is set | a MOCK card shown after a failed Claude call could pass as an AI draft | [#36](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/36), DECISIONS.md |
+| When Claude fails, show an error; use the MOCK only when no key is set | a MOCK card shown after a failed Claude call could pass as an AI draft | [#36](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/36), [issue #21](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/issues/21) |
 | Cards are stored in one JSON file | the reason was never written down (it is ground-truth decision S11, "not recorded") | [#8](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/8), [`ground_truth.md`](../eval/ground_truth.md) |
 
 ## The AI approach: one prompt, then checking code
@@ -52,7 +52,7 @@ The rejected alternatives: **prompt + context** (for example, sending the team's
 | Decided by Claude | Decided by our code | Decided by a person |
 | --- | --- | --- |
 | which sentence states the decision (or that there is none) | that the quote appears word for word in the pasted text, else it becomes "unknown" (`check_quote()`) | the author: what to paste |
-| the reason, in its own words, or "unknown" | that a reason whose quote was replaced is removed too ([#51](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/51) review fix, `_drop_unsupported_reason()`) | a reviewer who is not the author: approve or reject |
+| the reason, in its own words, or "unknown" | that a reason whose quote was replaced is removed too (`_drop_unsupported_reason()`, added in [#36](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/36) after 林彥宇's review) | a reviewer who is not the author: approve or reject |
 | which passage to quote | that "Unknown" in any case counts as unknown, and a card without a reason is never above `low` confidence | |
 | the alternatives, the confidence, whether there is more than one decision | that the JSON has exactly the six fields; asking once more, then showing an error | |
 | | that a card with no decision cannot be approved, and an author cannot review their own card (`review()`) | |
@@ -84,6 +84,6 @@ The last row is not hypothetical. Of the 20 cards Claude drafted for our evaluat
 
 ## Known limits
 
-- One running app, one JSON file. Two people can use it at once only through the same running app on one network; there is no login, and the reviewer's name is typed, not authenticated.
+- One JSON file and no login: the reviewer's name is typed, not authenticated, so the "author cannot review their own card" rule can be bypassed with another spelling.
 - Ask is keyword matching: a question worded with synonyms that are not on the card finds nothing.
 - The MOCK is weaker than Claude (15 of 19 prompt-suite cases), but it only runs without a key.
