@@ -296,3 +296,12 @@
 - **What I changed:** Nothing in the data. The times and answers are as I wrote them down during the sessions.
 - **Human decision and reason:** 林彥宇 decided to run one retrieval participant per group and to score the answers himself, for lack of time; both are deviations from the protocol and are written down where the data is.
 - **Repository result:** #63
+
+## 2026-12-20 — Evaluation section: results of the 12/19 sessions
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I asked Claude Code to write the Results and "What did not work" of `docs/cp3_report/03_evaluation.md` from the `eval_stats` output on `main` after #63, and to mention that S11 and S16 were approved (蔡尚融's note on #63).
+- **Output:** the Results section (review task, retrieval table, criteria table), two items in "What did not work", and three limitations (participants, scoring, reviewers' instructions); the Method sentence on scoring now says what was actually done.
+- **What I retained:** All of it. Every number comes from `eval_stats`, `review_cards.json`, `sessions.csv` or `draft_inputs.json`; the split of approved cards into the 15 right-decision and 5 other-decision drafts uses #61's list of five.
+- **What I changed:** Nothing.
+- **Human decision and reason:** Criterion 3 is reported as printed by `eval_stats` but marked "not evidence", because D1 was fast only by answering "not recorded"; criterion 5 stays "not decided yet" until the audit is done.
+- **Repository result:** this PR
