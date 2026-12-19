@@ -265,4 +265,4 @@
 - **What I retained:** All of it after checking each number against the repository (`uv run pytest` on `main`, run 7 of the prompt suite, the five off-target cards in `draft_inputs.json`) and building it with `report_build --tex-only`.
 - **What I changed:** The first draft said "226 tests"; there are 230 (226 passed, 4 expected failures). A row that put Ask's matching under "decided by a person" was moved to "decided by our code".
 - **Human decision and reason:** The section states plainly that code cannot catch a real quote that supports another decision, with the five cards from our own evaluation as the example, because that is what the review step exists for.
-- **Repository result:** PR link added after the PR is opened.
+- **Repository result:** [PR #62 — Technical section draft](https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pull/62)
