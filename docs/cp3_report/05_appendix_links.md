@@ -14,7 +14,3 @@
 - Design rationale (CP2 user testing): https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/blob/main/docs/design_rationale.md
 - All pull requests: https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/pulls?q=is%3Apr
 - Contributor graph (screenshot in the report, taken on the submission day): https://github.com/Apollo58168/NYCU_AI-in-the-Loop-in-Software-Project-Cycle/graphs/contributors
-
-## Fixes after the Final Presentation (12/21)
-
-To be listed on 12/21. If there are none, write "None".
