@@ -377,3 +377,12 @@
 - **What I changed:** Nothing.
 - **Human decision and reason:** Keep the Phase 3 range #45–#66 as defined and label #68, rather than widen the range and recount every number.
 - **Repository result:** this PR
+
+## 2026-12-20 — Team process: #70 marked as after Phase 3
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** While reviewing #74, Claude Code pointed out that my paragraph in Team process ("In our own words") lists #70 under Phase 3, which the report defines as #45–#66; I asked it to fix it the same way as #74.
+- **Output:** My paragraph now reads "wrote the Design section (#70, after Phase 3)".
+- **What I retained:** All of it.
+- **What I changed:** Nothing.
+- **Human decision and reason:** Label #70 rather than widen the Phase 3 range, the same choice as #74, so no count changes.
+- **Repository result:** this PR
