@@ -368,3 +368,12 @@
 - **What I changed:** I did not add a sentence about how the sections were written; each section's PR and this log already say it. I removed the appendix section "Fixes after the Final Presentation": the CP3 page asks to list fixes only if there are any after 12/21.
 - **Human decision and reason:** The four DECISIONS.md decisions are recorded on 12/20 with the PR and merge date they were made in, not backdated.
 - **Repository result:** this PR
+
+## 2026-12-20 — Team process: #68 marked as after Phase 3
+- **Tool and model:** Claude Code (Claude Opus 5.5)
+- **Prompt summary:** I passed on 蔡尚融's note on #73 (the report defines Phase 3 as #45–#66, but his row cites #68) and asked Claude Code to fix it.
+- **Output:** One cell in the Team process table now reads "#68 (after Phase 3)".
+- **What I retained:** All of it.
+- **What I changed:** Nothing.
+- **Human decision and reason:** Keep the Phase 3 range #45–#66 as defined and label #68, rather than widen the range and recount every number.
+- **Repository result:** this PR
